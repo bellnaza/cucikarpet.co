@@ -27,16 +27,27 @@ cPanel → **MySQL Databases**:
 
 ## 3. Muat naik kod
 
-Letak folder projek **di luar** `public_html`, contoh `/home/USER/cucikarpet`.
-Jangan muat naik `vendor/`, `node_modules/`, `.env` atau `database/database.sqlite`.
+Repo ini ada folder `backend/` (Laravel), `website/` dan lain-lain. Laravel sentiasa berada di
+`/home/USER/cucikarpet/backend`. Semua arahan di bawah guna laluan itu.
 
-Pilihan A (disyorkan): Git. cPanel → **Git Version Control** → clone repo ke `/home/USER/cucikarpet`.
-Pilihan B: zip folder `backend/` (tanpa folder di atas), upload melalui **File Manager**, extract.
+Pilihan A (disyorkan): Git.
+
+1. cPanel → **Git Version Control** → **Create**
+2. Clone URL: `https://github.com/bellnaza/cucikarpet.co.git`
+3. Repository Path: `/home/USER/cucikarpet` (di luar `public_html`)
+4. Repository Name: `cucikarpet.co` → **Create**
+
+Repo ini public, jadi tiada kunci SSH diperlukan. Jika repo dijadikan private kemudian,
+tambah kunci SSH cPanel sebagai **Deploy key** di GitHub dan guna URL `git@github.com:bellnaza/cucikarpet.co.git`.
+
+Pilihan B: zip folder `backend/` sahaja, upload melalui **File Manager** ke `/home/USER/cucikarpet/`, extract
+sehingga ada `/home/USER/cucikarpet/backend/artisan`.
+Jangan muat naik `vendor/`, `node_modules/`, `.env` atau `database/database.sqlite`.
 
 Kemudian dalam Terminal:
 
 ```bash
-cd ~/cucikarpet
+cd ~/cucikarpet/backend
 composer install --no-dev --optimize-autoloader
 cp .env.example .env
 php artisan key:generate
@@ -44,7 +55,7 @@ php artisan key:generate
 
 ## 4. Isi `.env`
 
-Edit `~/cucikarpet/.env` dalam File Manager:
+Edit `~/cucikarpet/backend/.env` dalam File Manager:
 
 ```
 APP_ENV=production
@@ -84,13 +95,13 @@ Selepas log masuk pertama, buang `ADMIN_PASSWORD` dari `.env`.
 
 ## 6. Halakan domain ke folder `public`
 
-Paling mudah: cPanel → **Domains** → edit `cucikarpet.co` → tukar **Document Root** kepada `cucikarpet/public`.
+Paling mudah: cPanel → **Domains** → edit `cucikarpet.co` → tukar **Document Root** kepada `cucikarpet/backend/public`.
 
 Jika hosting tidak benarkan, buang isi `public_html` dan buat symlink:
 
 ```bash
 rm -rf ~/public_html
-ln -s ~/cucikarpet/public ~/public_html
+ln -s ~/cucikarpet/backend/public ~/public_html
 ```
 
 ## 7. Cron (wajib, untuk emel)
@@ -98,7 +109,7 @@ ln -s ~/cucikarpet/public ~/public_html
 cPanel → **Cron Jobs** → **Once Per Minute** (`* * * * *`):
 
 ```
-cd /home/USER/cucikarpet && php artisan schedule:run >> /dev/null 2>&1
+cd /home/USER/cucikarpet/backend && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 Ini menghantar emel dalam baris gilir setiap minit. Tanpa cron, emel kekal "Dalam baris gilir".
@@ -120,9 +131,18 @@ cPanel → **SSL/TLS Status** → Run AutoSSL. Fail `public/.htaccess` sudah pak
 
 ## Kemas kini kod kemudian
 
+Pilihan A (Git): push ke GitHub dari Mac, kemudian cPanel → **Git Version Control** → **Manage** →
+tab **Pull or Deploy** → **Update from Remote** → **Deploy HEAD Commit**.
+Deploy menjalankan `.cpanel.yml` di akar repo: composer install, migrate, dan cache semula.
+Log deploy ada di `~/.cpanel/logs/`.
+Deploy pertama mesti dibuat secara manual (langkah 3–5), kerana `.env` belum wujud.
+
+Atau secara manual dalam Terminal:
+
 ```bash
 cd ~/cucikarpet
-git pull                      # atau upload fail baru
+git pull
+cd backend
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
 php artisan optimize
