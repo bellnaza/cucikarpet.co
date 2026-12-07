@@ -62,18 +62,18 @@ if [ -f "$APP/public/.htaccess" ]; then
     CPANEL_PHP_BLOCK="$(sed -n '/BEGIN cPanel-generated handler/,/END cPanel-generated handler/p' "$APP/public/.htaccess")"
 fi
 # Protected from --delete: anything the server owns.
-rsync -a --delete \
-    --exclude='/.env' --exclude='/vendor/' --exclude='/storage/' --exclude='/node_modules/' \
+# (Pure PHP copy: many shared hosts have no rsync.)
+"$PHP" "$REPO_BACKEND/deploy/sync.php" "$REPO_BACKEND" "$APP" --delete \
+    --exclude='/.env' --exclude='/vendor' --exclude='/storage' --exclude='/node_modules' \
     --exclude='/public/storage' --exclude='/public/php.ini' --exclude='/public/.user.ini' \
-    --exclude='/public/.well-known/' --exclude='/public/cgi-bin/' \
+    --exclude='/public/.well-known' --exclude='/public/cgi-bin' \
     --exclude='/bootstrap/cache/*.php' --exclude='/database/*.sqlite' \
-    --exclude='/tests/' --exclude='/deploy/' --exclude='/.phpunit.result.cache' \
-    "$REPO_BACKEND/" "$APP/"
+    --exclude='/tests' --exclude='/deploy' --exclude='/.phpunit.result.cache'
 if [ -n "$CPANEL_PHP_BLOCK" ]; then
     printf '\n%s\n' "$CPANEL_PHP_BLOCK" >> "$APP/public/.htaccess"
 fi
 # storage/: create the folders on first deploy, never touch uploads or logs afterwards.
-rsync -a --ignore-existing "$REPO_BACKEND/storage/" "$APP/storage/"
+"$PHP" "$REPO_BACKEND/deploy/sync.php" "$REPO_BACKEND/storage" "$APP/storage" --ignore-existing
 cp "$REPO_BACKEND/storage/app/public/.htaccess" "$APP/storage/app/public/.htaccess"
 chmod -R u+rwX "$APP/storage" "$APP/bootstrap/cache"
 
