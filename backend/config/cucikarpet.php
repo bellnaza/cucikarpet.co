@@ -16,4 +16,7 @@ return [
     'areas' => ['Kuala Lumpur', 'Selangor', 'Luar kawasan'],
 
     'slots' => ['Pagi (9–12)', 'Petang (2–5)', 'Malam (8–10)'],
+
+    // Comma-separated IPs/CIDRs of a reverse proxy or CDN in front of the app. Empty = none.
+    'trusted_proxies' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', ''))))),
 ];

@@ -54,7 +54,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return match ($panel->getId()) {
             'admin' => $this->isAdmin(),
-            'driver' => in_array($this->role, [UserRole::Admin, UserRole::Driver], true),
+            'driver' => $this->isAdmin() || ($this->role === UserRole::Driver && $this->team_id !== null),
             default => false,
         };
     }

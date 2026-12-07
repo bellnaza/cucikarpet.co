@@ -107,13 +107,37 @@ class TodayRoute extends Page
             .($way->isNotEmpty() ? '&waypoints='.rawurlencode($way->implode('|')) : '');
     }
 
-    protected function findOrder(int $id): Order
+    protected function findOrder(int $id, ?string $action = null): Order
     {
         $order = Order::with(['customer', 'items'])->findOrFail($id);
         $user = auth()->user();
-        abort_unless($user->isAdmin() || $order->team_id === $user->team_id, 403);
+        abort_unless($user->isAdmin() || ($user->team_id !== null && $order->team_id === $user->team_id), 403);
+
+        // Workflow guard: a crafted Livewire call must not be able to, say, mark a
+        // brand-new order as delivered and paid, or redo a pickup to change prices.
+        if ($action !== null) {
+            abort_unless(in_array($order->status, $this->allowedStatuses($action), true), 409,
+                'Order '.$order->number.' berstatus "'.$order->status->getLabel().'".');
+        }
 
         return $order;
+    }
+
+    /**
+     * Which order statuses each driver button may act on.
+     *
+     * @return list<OrderStatus>
+     */
+    protected function allowedStatuses(string $action): array
+    {
+        return match ($action) {
+            // Only before the carpets are collected, so a pickup can't be redone later to change prices.
+            'pickup' => [OrderStatus::Baru, OrderStatus::Disahkan, OrderStatus::Pickup],
+            // Only carpets that passed QC and are ready to go out.
+            'startDelivery' => [OrderStatus::Sedia],
+            'completeDelivery' => [OrderStatus::Hantar],
+            default => [],
+        };
     }
 
     public function pickupAction(): Action
@@ -142,12 +166,12 @@ class TodayRoute extends Page
                     ])
                     ->columns(2)->minItems(1)->maxItems(30)->addActionLabel('+ Karpet'),
                 Forms\Components\FileUpload::make('photos')->label('Foto keadaan asal (pilihan)')
-                    ->image()->multiple()->maxFiles(12)->maxSize(8192)
+                    ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])->multiple()->maxFiles(12)->maxSize(8192)
                     ->disk('public')->directory('order-photos')->visibility('public')
                     ->imageResizeMode('contain')->imageResizeTargetWidth('1600'),
             ])
             ->action(function (array $data, array $arguments) {
-                $order = $this->findOrder($arguments['order']);
+                $order = $this->findOrder($arguments['order'], 'pickup');
                 app(OrderService::class)->confirmPickup($order, array_values($data['carpets']), $data['photos'] ?? [], auth()->user());
                 $order->refresh();
                 Notification::make()->title('Pickup '.$order->number.' disahkan')
@@ -166,7 +190,7 @@ class TodayRoute extends Page
             ->modalHeading(fn (array $arguments) => 'Mula hantar '.Order::find($arguments['order'])?->number.'?')
             ->modalDescription('Pelanggan akan dapat emel "Karpet dalam perjalanan" jika ada alamat emel.')
             ->action(function (array $arguments) {
-                $order = $this->findOrder($arguments['order']);
+                $order = $this->findOrder($arguments['order'], 'startDelivery');
                 app(OrderService::class)->changeStatus($order, OrderStatus::Hantar, auth()->user());
                 Notification::make()->title($order->number.' dalam penghantaran')->success()->send();
             });
@@ -191,7 +215,7 @@ class TodayRoute extends Page
                     Forms\Components\Radio::make('payment_method')->label('Pelanggan bayar dengan')->options(PaymentMethod::class)->required(),
                 ])
             ->action(function (array $data, array $arguments) {
-                $order = $this->findOrder($arguments['order']);
+                $order = $this->findOrder($arguments['order'], 'completeDelivery');
                 $method = isset($data['payment_method'])
                     ? ($data['payment_method'] instanceof PaymentMethod ? $data['payment_method'] : PaymentMethod::from($data['payment_method']))
                     : null;

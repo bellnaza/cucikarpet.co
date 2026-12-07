@@ -113,9 +113,10 @@
                                     {{ ($this->pickupAction)(['order' => $o->id]) }}
                                 @elseif ($o->status === \App\Enums\OrderStatus::Hantar)
                                     {{ ($this->completeDeliveryAction)(['order' => $o->id]) }}
-                                @else
-                                    <p class="ck-empty" style="margin-bottom:8px">Status: {{ $o->status->getLabel() }}</p>
+                                @elseif ($o->status === \App\Enums\OrderStatus::Sedia)
                                     {{ ($this->startDeliveryAction)(['order' => $o->id]) }}
+                                @else
+                                    <p class="ck-empty">Belum sedia dihantar · status: {{ $o->status->getLabel() }}. Hubungi admin.</p>
                                 @endif
                             </div>
                         @endunless

@@ -13,8 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
-        // cPanel / proxies terminate HTTPS before PHP.
-        $middleware->trustProxies(at: '*');
+        // Trusted proxies come from TRUSTED_PROXIES (see AppServiceProvider).
+        // Trusting '*' would let anyone fake their IP with X-Forwarded-For.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
