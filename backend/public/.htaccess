@@ -3,6 +3,9 @@
     Require all denied
 </FilesMatch>
 
+# Web app manifest (favicons for Android / "Add to home screen").
+AddType application/manifest+json .webmanifest
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

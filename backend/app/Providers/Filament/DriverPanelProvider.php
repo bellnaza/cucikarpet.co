@@ -29,7 +29,7 @@ class DriverPanelProvider extends PanelProvider
             ->login()
             ->profile(isSimple: false)
             ->brandName('cucikarpet.co · Team')
-            ->favicon(asset('assets/cucikarpet-logo.png'))
+            ->favicon(asset('favicon.svg'))
             ->colors([
                 'primary' => Color::hex('#0B3BA8'),
                 'gray' => Color::Slate,

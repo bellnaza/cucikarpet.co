@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- cucikarpet.co mark: the half-rolled rug from the homepage illustration -->
+  <rect width="64" height="64" rx="14" fill="#0B3BA8"/>
+  <rect x="9" y="17" width="38" height="30" rx="2.5" fill="#E8F3FF"/>
+  <path d="M28 22.5 L37.5 32 L28 41.5 L18.5 32 Z" fill="#0B3BA8"/>
+  <path d="M28 27.5 L32.5 32 L28 36.5 L23.5 32 Z" fill="#E8F3FF"/>
+  <rect x="43" y="13" width="12" height="38" rx="6" fill="#BFE4FF"/>
+</svg>

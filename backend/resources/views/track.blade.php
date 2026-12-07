@@ -28,7 +28,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>{{ $order ? $order->number.' · ' : '' }}Semak tempahan · cucikarpet.co</title>
-<link rel="icon" href="{{ asset('assets/cucikarpet-logo.png') }}">
+@include('partials.meta', ['noindex' => true])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
