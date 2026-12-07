@@ -70,6 +70,24 @@ class DepositFlowTest extends CkTestCase
             && $r->hasHeader('Authorization', 'Basic '.base64_encode('uid-test:tok-test')));
     }
 
+    public function test_a_rejected_payment_request_logs_securepays_reply(): void
+    {
+        Http::fake(['*/apis/payments' => Http::response(['error' => 'Unauthorized. Invalid or expired token.'], 401)]);
+        $payment = new Payment(['reference' => 'CK-TEST-1', 'amount' => 20]);
+        $order = new Order(['number' => 'CK-TEST', 'tracking_token' => str_repeat('a', 32)]);
+        $order->setRelation('customer', new \App\Models\Customer(['name' => 'Aminah', 'phone' => '0123456789', 'email' => 'aminah@example.com']));
+        $payment->setRelation('order', $order);
+
+        try {
+            app(\App\Services\SecurePay::class)->createPaymentUrl($payment);
+            $this->fail('Expected an exception');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('(sandbox): HTTP 401', $e->getMessage());
+            $this->assertStringContainsString('Invalid or expired token', $e->getMessage());
+            $this->assertStringNotContainsString('tok-test', $e->getMessage());
+        }
+    }
+
     public function test_callback_confirms_with_securepay_then_marks_the_deposit_paid_once(): void
     {
         $this->fakeGateway();

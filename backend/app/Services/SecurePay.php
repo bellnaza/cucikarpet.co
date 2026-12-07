@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Payment;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -50,7 +51,15 @@ class SecurePay
 
         $url = $response->json('payment_url');
         if (! $response->successful() || ! is_string($url) || ! str_starts_with($url, 'https://')) {
-            throw new RuntimeException('SecurePay create payment failed: HTTP '.$response->status());
+            // Include SecurePay's own reply (e.g. "Unauthorized. Invalid or expired token.") so the
+            // log says why. Trimmed and on one line; it never contains our credentials.
+            $reply = Str::limit(trim(preg_replace('/\s+/', ' ', $response->body())), 300);
+            throw new RuntimeException(sprintf(
+                'SecurePay create payment failed (%s): HTTP %d %s',
+                config('services.securepay.sandbox') ? 'sandbox' : 'live',
+                $response->status(),
+                $reply !== '' ? $reply : '(empty reply)',
+            ));
         }
 
         return $url;
