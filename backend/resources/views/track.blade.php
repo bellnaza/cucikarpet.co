@@ -4,7 +4,6 @@
     $rm = fn ($v) => 'RM'.number_format((float) $v, 2);
     $date = fn ($d) => $d ? $d->locale('ms')->translatedFormat('l, j F Y') : '—';
     $dateEn = fn ($d) => $d ? $d->locale('en')->translatedFormat('l, j F Y') : '—';
-    $wa = config('cucikarpet.whatsapp');
     // Steps shown to the customer (the workshop steps are grouped as one).
     $steps = [
         ['Diterima', 'Received', [OrderStatus::Baru]],
@@ -223,7 +222,7 @@ details[open] summary{margin-bottom:10px}
 @endif
 
   <p class="help"><span class="ms">Ada soalan?</span><span class="en">Questions?</span>
-    <a href="https://wa.me/{{ $wa }}{{ $order ? '?text='.rawurlencode('Salam, order '.$order->number) : '' }}" target="_blank" rel="noopener">WhatsApp {{ config('cucikarpet.whatsapp_display') }}</a></p>
+    <a href="{{ route('whatsapp', $order ? ['text' => 'Salam, order '.$order->number] : []) }}" target="_blank" rel="noopener">WhatsApp {{ config('cucikarpet.whatsapp_display') }}</a></p>
 </main>
 
 <script>

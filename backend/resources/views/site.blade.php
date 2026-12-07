@@ -441,7 +441,7 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
 
   <footer><div class="wrap">
     <img class="logo" src="{{ asset('assets/cucikarpet-logo.png') }}" alt="cucikarpet.co">
-    <div class="support"><a href="{{ route('track.form') }}"><span class="ms">Semak tempahan</span><span class="en">Track a booking</span></a> · <span class="ms">Ada soalan?</span><span class="en">Questions?</span> <a href="https://wa.me/{{ config('cucikarpet.whatsapp') }}" target="_blank" rel="noopener">WhatsApp {{ config('cucikarpet.whatsapp_display') }}</a></div>
+    <div class="support"><a href="{{ route('track.form') }}"><span class="ms">Semak tempahan</span><span class="en">Track a booking</span></a> · <span class="ms">Ada soalan?</span><span class="en">Questions?</span> <a href="{{ route('whatsapp') }}" target="_blank" rel="noopener">WhatsApp {{ config('cucikarpet.whatsapp_display') }}</a></div>
     <div style="opacity:.75">© 2026 cucikarpet.co</div>
   </div></footer>
 </main>

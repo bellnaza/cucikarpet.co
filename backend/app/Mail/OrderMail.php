@@ -43,7 +43,6 @@ class OrderMail extends Mailable
         return new Content(markdown: 'mail.order', with: [
             'order' => $this->order,
             'template' => $this->template,
-            'whatsapp' => config('cucikarpet.whatsapp_display'),
         ]);
     }
 }

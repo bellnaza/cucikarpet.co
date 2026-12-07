@@ -78,5 +78,19 @@ class PanelAccessTest extends CkTestCase
 
         $this->assertStringContainsString($order->number.'-01', $html);
         $this->assertStringContainsString('RM63.00', $html);
+        // Branded shell: logo in header and footer, WhatsApp via our own short link.
+        $this->assertSame(2, substr_count($html, asset('assets/email-logo.png')));
+        $this->assertStringContainsString('href="'.route('whatsapp').'"', $html);
+        $this->assertStringNotContainsString('wa.me', $html);
+        $this->assertStringNotContainsString('Laravel', $html);
+    }
+
+    public function test_whatsapp_link_forwards_to_wa_me(): void
+    {
+        config(['cucikarpet.whatsapp' => '601174493244']);
+
+        $this->get('/whatsapp')->assertRedirect('https://wa.me/601174493244');
+        $this->get('/whatsapp?text='.rawurlencode('Salam, order CK-1'))
+            ->assertRedirect('https://wa.me/601174493244?text=Salam%2C%20order%20CK-1');
     }
 }

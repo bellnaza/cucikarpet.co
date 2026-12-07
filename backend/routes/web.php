@@ -3,9 +3,19 @@
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\TrackingController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 Route::get('/', [BookingController::class, 'home'])->name('home');
+
+// cucikarpet.co/whatsapp → our WhatsApp chat. One short link for the site, emails and print;
+// the number lives only in config (CK_WHATSAPP). ?text= is passed on as the pre-filled message.
+Route::get('/whatsapp', function (Request $request) {
+    $text = Str::limit(trim((string) $request->query('text')), 300, '');
+
+    return redirect()->away('https://wa.me/'.config('cucikarpet.whatsapp').($text !== '' ? '?text='.rawurlencode($text) : ''));
+})->name('whatsapp');
 
 Route::post('/tempah', [BookingController::class, 'store'])
     ->middleware('throttle:5,1')
