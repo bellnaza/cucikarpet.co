@@ -78,7 +78,9 @@ cp "$REPO_BACKEND/storage/app/public/.htaccess" "$APP/storage/app/public/.htacce
 chmod -R u+rwX "$APP/storage" "$APP/bootstrap/cache"
 
 say "Installing PHP packages (composer install)"
-(cd "$APP" && composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-ansi)
+# Laravel's package:discover forces colour codes; strip them so the cPanel log stays readable.
+(cd "$APP" && composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-ansi 2>&1) \
+    | sed -e "s/$(printf '\033')\[[0-9;]*m//g"
 
 # --- First deploy: create .env and stop so it can be filled in ---------------
 if [ ! -f "$APP/.env" ]; then
