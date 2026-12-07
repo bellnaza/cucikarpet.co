@@ -55,6 +55,12 @@ artisan() { (cd "$APP" && "$PHP" artisan "$@"); }
 say "PHP: $("$PHP" -r 'echo PHP_VERSION;') ($PHP)"
 say "Copying code: $REPO_BACKEND -> $APP"
 mkdir -p "$APP"
+# cPanel's MultiPHP Manager writes the domain's PHP version into public/.htaccess.
+# Keep that block, or every deploy would switch the site back to the server's default PHP.
+CPANEL_PHP_BLOCK=""
+if [ -f "$APP/public/.htaccess" ]; then
+    CPANEL_PHP_BLOCK="$(sed -n '/BEGIN cPanel-generated handler/,/END cPanel-generated handler/p' "$APP/public/.htaccess")"
+fi
 # Protected from --delete: anything the server owns.
 rsync -a --delete \
     --exclude='/.env' --exclude='/vendor/' --exclude='/storage/' --exclude='/node_modules/' \
@@ -63,6 +69,9 @@ rsync -a --delete \
     --exclude='/bootstrap/cache/*.php' --exclude='/database/*.sqlite' \
     --exclude='/tests/' --exclude='/deploy/' --exclude='/.phpunit.result.cache' \
     "$REPO_BACKEND/" "$APP/"
+if [ -n "$CPANEL_PHP_BLOCK" ]; then
+    printf '\n%s\n' "$CPANEL_PHP_BLOCK" >> "$APP/public/.htaccess"
+fi
 # storage/: create the folders on first deploy, never touch uploads or logs afterwards.
 rsync -a --ignore-existing "$REPO_BACKEND/storage/" "$APP/storage/"
 cp "$REPO_BACKEND/storage/app/public/.htaccess" "$APP/storage/app/public/.htaccess"

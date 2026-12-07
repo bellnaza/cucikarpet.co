@@ -11,17 +11,21 @@ Satu aplikasi Laravel untuk semuanya:
 Setup hosting semasa (Disember 2026): cPanel dengan **LiteSpeed**, domain melalui **Cloudflare**
 (proxy oren + Email Routing). Panduan ini ditulis untuk setup itu.
 
-Tukar `USER` di bawah kepada username cPanel anda (nampak di kanan atas cPanel).
+Akaun cPanel: `industre`. `cucikarpet.co` ialah **addon domain**; folder webnya sekarang
+`/home/industre/public_html/cucikarpet.co`. Di bawah, `USER` = `industre`.
 
 ## Susun atur di server
 
 ```
-/home/USER/
+/home/industre/
 ├── repositories/cucikarpet.co/   ← salinan Git (cPanel urus; JANGAN edit fail di sini)
 ├── cucikarpet/                   ← aplikasi yang berjalan (.env, vendor/, storage/ di sini)
-│   └── public/                   ← satu-satunya folder yang boleh dibuka dari web
-└── public_html  →  cucikarpet/public   (symlink)
+│   └── public/                   ← Document Root untuk cucikarpet.co (langkah 8)
+└── public_html/                  ← domain utama akaun; JANGAN letak aplikasi di sini
 ```
+
+Aplikasi sengaja diletak **di luar** `public_html`. Jika ia berada di dalam, `.env` dan kod
+boleh dibuka melalui domain utama akaun.
 
 Setiap kali anda tekan **Deploy**, skrip `backend/deploy/cpanel-deploy.sh` menyalin kod dari
 `repositories/` ke `cucikarpet/`, pasang pakej, kemas kini database dan cache.
@@ -32,6 +36,7 @@ Setiap kali anda tekan **Deploy**, skrip `backend/deploy/cpanel-deploy.sh` menya
 ## 1. Semak hosting
 
 1. **MultiPHP Manager** → tanda `cucikarpet.co` → PHP **8.4** (atau 8.3 / 8.2) → Apply.
+   (Hanya domain ini; domain lain dalam akaun tidak terjejas.)
 2. **Select PHP Version** (jika ada) → pastikan extension aktif:
    `intl`, `pdo_mysql`, `mbstring`, `fileinfo`, `gd`, `zip`, `bcmath`, `openssl`, `curl`, `sodium`.
 3. **MultiPHP INI Editor** → `cucikarpet.co`:
@@ -71,8 +76,8 @@ Dalam dashboard Cloudflare → `cucikarpet.co`:
 
 cPanel → **MySQL Databases**:
 
-1. Cipta database, contoh `USER_cucikarpet`
-2. Cipta user database, contoh `USER_ck`, dengan kata laluan yang kuat (simpan dalam password manager)
+1. Cipta database, contoh `industre_cucikarpet`
+2. Cipta user database, contoh `industre_ck`, dengan kata laluan yang kuat (simpan dalam password manager)
 3. **Add User To Database** → **ALL PRIVILEGES**
 
 ## 4. Clone repo
@@ -112,8 +117,8 @@ bash ~/repositories/cucikarpet.co/backend/deploy/cpanel-deploy.sh
 ```
 APP_URL=https://cucikarpet.co
 
-DB_DATABASE=USER_cucikarpet
-DB_USERNAME=USER_ck
+DB_DATABASE=industre_cucikarpet
+DB_USERNAME=industre_ck
 DB_PASSWORD=kata-laluan-database
 
 TRUSTED_PROXIES=cloudflare
@@ -144,24 +149,39 @@ Di hujung log ada baris cron yang tepat untuk server anda (langkah 9).
 
 ## 8. Halakan domain ke aplikasi
 
-`cucikarpet.co` ialah domain utama akaun, jadi folder web ialah `public_html`.
-Dalam **Terminal**:
+`cucikarpet.co` ialah addon domain dengan folder web `public_html/cucikarpet.co`.
+Tukar folder itu kepada `cucikarpet/public`:
+
+**Cara A (disyorkan): tukar Document Root**
+
+1. cPanel → **Domains** → `cucikarpet.co` → **Manage**
+2. **New Document Root**: `/home/industre/cucikarpet/public` → **Update**
+3. Folder lama tidak digunakan lagi. Dalam Terminal, alihkan sebagai simpanan:
+
+   ```bash
+   mv ~/public_html/cucikarpet.co ~/cucikarpet.co.lama
+   ```
+
+   Ini juga mengelakkan salinan lama terbuka di `domain-utama/cucikarpet.co/`.
+
+**Cara B (jika cPanel tidak benarkan Document Root di luar `public_html`): symlink**
 
 ```bash
-mv ~/public_html ~/public_html.lama
-ln -s ~/cucikarpet/public ~/public_html
+mv ~/public_html/cucikarpet.co ~/cucikarpet.co.lama
+ln -s ~/cucikarpet/public ~/public_html/cucikarpet.co
 ```
 
-(`public_html.lama` menyimpan `php.ini` dan `cgi-bin` asal. Padam selepas semuanya berjalan.)
+Kemudian, untuk kedua-dua cara:
 
-Kemudian:
-
-1. Buka **MultiPHP INI Editor** sekali lagi dan simpan tetapan langkah 1.3 (ia akan menulis
-   `php.ini` baru ke folder yang betul). Fail itu disekat dari web dan tidak disentuh deploy.
-2. **SSL/TLS Status** → **Run AutoSSL**. Tunggu `cucikarpet.co` dan `www` bertanda hijau.
-3. Cloudflare → **SSL/TLS** → tukar ke **Full (strict)**.
+1. **MultiPHP Manager** → `cucikarpet.co` → pilih PHP 8.4 sekali lagi → Apply.
+   cPanel menulis tetapan PHP ke `.htaccess` folder web; skrip deploy mengekalkannya.
+2. **MultiPHP INI Editor** → `cucikarpet.co` → simpan semula tetapan langkah 1.3.
+   `php.ini` yang terhasil disekat dari web dan tidak disentuh deploy.
+3. **SSL/TLS Status** → **Run AutoSSL**. Tunggu `cucikarpet.co` dan `www.cucikarpet.co` hijau.
+4. Cloudflare → **SSL/TLS** → tukar ke **Full (strict)**.
 
 Buka `https://cucikarpet.co`: laman web pelanggan sepatutnya muncul.
+Padam `~/cucikarpet.co.lama` selepas semuanya berjalan.
 
 ## 9. Cron (wajib)
 
@@ -169,7 +189,7 @@ cPanel → **Cron Jobs** → **Once Per Minute** (`* * * * *`). Command (salin d
 contoh untuk PHP 8.4):
 
 ```
-cd /home/USER/cucikarpet && /opt/cpanel/ea-php84/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1
+cd /home/industre/cucikarpet && /opt/cpanel/ea-php84/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1
 ```
 
 Cron ini menghantar emel dalam baris gilir setiap minit. Tanpanya, emel kekal "Dalam baris gilir".
