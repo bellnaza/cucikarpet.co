@@ -35,6 +35,10 @@ return [
     // New paid bookings and cancellations are emailed here (empty = nobody).
     'admin_notify_email' => env('CK_ADMIN_NOTIFY_EMAIL', env('ADMIN_EMAIL')),
 
+    // Google Tag Manager container for the public site. Loaded only when APP_ENV=production,
+    // so local testing never shows up in Analytics. Set CK_GTM_ID= (empty) to turn it off.
+    'gtm_id' => env('CK_GTM_ID', 'GTM-P2QSFLPM'),
+
     // Reverse proxy / CDN in front of the app, so request IPs (and the booking
     // throttle) use the visitor's real IP. Empty = none. "cloudflare" = the ranges
     // below (https://www.cloudflare.com/ips/, checked Dec 2026). Or comma-separated IPs/CIDRs.

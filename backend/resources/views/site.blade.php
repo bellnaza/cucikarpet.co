@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cuci karpet gulung & portable di Kuala Lumpur & Selangor. Kami ambil, cuci & hantar balik. Dari RM2 sekaki persegi. Tempah online, deposit RM20.">
 @include('partials.meta')
+@include('partials.gtm', ['part' => 'head'])
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* booking form */
 .book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -255,6 +256,7 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
 
 </head>
 <body>
+@include('partials.gtm', ['part' => 'body'])
 <header class="top"><div class="wrap">
   <a href="#site" aria-label="cucikarpet.co"><img class="logo" src="{{ asset('assets/cucikarpet-logo.png') }}" alt="cucikarpet.co"></a>
   <nav class="links" id="sitenav">
