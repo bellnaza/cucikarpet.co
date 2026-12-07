@@ -27,6 +27,7 @@ class DriverPanelProvider extends PanelProvider
             ->id('driver')
             ->path('driver')
             ->login()
+            ->profile(isSimple: false)
             ->brandName('cucikarpet.co · Team')
             ->favicon(asset('assets/cucikarpet-logo.png'))
             ->colors([

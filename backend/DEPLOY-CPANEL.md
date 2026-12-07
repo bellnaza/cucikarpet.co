@@ -1,4 +1,4 @@
-# Pasang cucikarpet.co di cPanel
+# Pasang cucikarpet.co di cPanel (dengan Cloudflare)
 
 Satu aplikasi Laravel untuk semuanya:
 
@@ -8,149 +8,233 @@ Satu aplikasi Laravel untuk semuanya:
 | `https://cucikarpet.co/admin` | Dashboard admin (order, pelanggan, analitik, emel) |
 | `https://cucikarpet.co/driver` | App team pickup & delivery (buka di telefon) |
 
+Setup hosting semasa (Disember 2026): cPanel dengan **LiteSpeed**, domain melalui **Cloudflare**
+(proxy oren + Email Routing). Panduan ini ditulis untuk setup itu.
+
+Tukar `USER` di bawah kepada username cPanel anda (nampak di kanan atas cPanel).
+
+## Susun atur di server
+
+```
+/home/USER/
+├── repositories/cucikarpet.co/   ← salinan Git (cPanel urus; JANGAN edit fail di sini)
+├── cucikarpet/                   ← aplikasi yang berjalan (.env, vendor/, storage/ di sini)
+│   └── public/                   ← satu-satunya folder yang boleh dibuka dari web
+└── public_html  →  cucikarpet/public   (symlink)
+```
+
+Setiap kali anda tekan **Deploy**, skrip `backend/deploy/cpanel-deploy.sh` menyalin kod dari
+`repositories/` ke `cucikarpet/`, pasang pakej, kemas kini database dan cache.
+`.env`, foto karpet dan log **tidak pernah** disentuh oleh deploy.
+
+---
+
 ## 1. Semak hosting
 
-Dalam cPanel → **Select PHP Version** (atau **MultiPHP Manager**):
+1. **MultiPHP Manager** → tanda `cucikarpet.co` → PHP **8.4** (atau 8.3 / 8.2) → Apply.
+2. **Select PHP Version** (jika ada) → pastikan extension aktif:
+   `intl`, `pdo_mysql`, `mbstring`, `fileinfo`, `gd`, `zip`, `bcmath`, `openssl`, `curl`, `sodium`.
+3. **MultiPHP INI Editor** → `cucikarpet.co`:
 
-- PHP **8.2 atau lebih baru**
-- Extension aktif: `intl`, `pdo_mysql`, `mbstring`, `fileinfo`, `gd`, `zip`, `bcmath`, `openssl`, `curl`
+   | Tetapan | Nilai |
+   |---|---|
+   | `upload_max_filesize` | `16M` (foto karpet sehingga 8 MB) |
+   | `post_max_size` | `20M` |
+   | `memory_limit` | `256M` |
+   | `max_execution_time` | `60` |
 
-Anda juga perlu **Terminal** atau **SSH** dalam cPanel. Jika tiada, minta hosting aktifkan.
+4. **Terminal** (atau SSH) mesti ada. Jika tiada, minta hosting aktifkan.
+5. Dalam Terminal, semak Composer:
 
-## 2. Pangkalan data
+   ```bash
+   ls /opt/cpanel/composer/bin/composer || composer --version
+   ```
+
+   Jika kedua-duanya tiada, pasang dalam folder home anda:
+
+   ```bash
+   cd ~ && curl -sS https://getcomposer.org/installer | php -- --filename=composer.phar
+   ```
+
+## 2. Cloudflare (buat dahulu)
+
+Dalam dashboard Cloudflare → `cucikarpet.co`:
+
+1. **SSL/TLS → Overview** → **Full** (buat sementara; tukar ke *Full (strict)* di langkah 8).
+   Jangan guna **Flexible**: ia menyebabkan "too many redirects".
+2. **SSL/TLS → Edge Certificates** → **Always Use HTTPS**: On.
+3. **Speed → Optimization** → **Rocket Loader**: Off (ia merosakkan butang admin/driver).
+4. **Security → Bots** → **Bot Fight Mode**: Off (ia boleh menyekat upload foto driver).
+5. **DNS**: rekod `A` untuk `cucikarpet.co` dan `www` ke IP server cPanel, **Proxied** (oren).
+
+## 3. Database
 
 cPanel → **MySQL Databases**:
 
-1. Cipta database, contoh `user_cucikarpet`
-2. Cipta user database dengan kata laluan yang kuat
-3. Tambah user ke database dengan **ALL PRIVILEGES**
+1. Cipta database, contoh `USER_cucikarpet`
+2. Cipta user database, contoh `USER_ck`, dengan kata laluan yang kuat (simpan dalam password manager)
+3. **Add User To Database** → **ALL PRIVILEGES**
 
-## 3. Muat naik kod
+## 4. Clone repo
 
-Repo ini ada folder `backend/` (Laravel), `website/` dan lain-lain. Laravel sentiasa berada di
-`/home/USER/cucikarpet/backend`. Semua arahan di bawah guna laluan itu.
+cPanel → **Git Version Control** → **Create**:
 
-Pilihan A (disyorkan): Git.
+| Medan | Isi |
+|---|---|
+| Clone a Repository | On |
+| Clone URL | `https://github.com/bellnaza/cucikarpet.co.git` |
+| Repository Path | `repositories/cucikarpet.co` |
+| Repository Name | `cucikarpet.co` |
 
-1. cPanel → **Git Version Control** → **Create**
-2. Clone URL: `https://github.com/bellnaza/cucikarpet.co.git`
-3. Repository Path: `/home/USER/cucikarpet` (di luar `public_html`)
-4. Repository Name: `cucikarpet.co` → **Create**
+Tekan **Create**. Repo ini public, jadi tiada kunci diperlukan.
+(Jika repo dijadikan private kelak: cPanel → **SSH Access** → buat kunci, tambah sebagai
+**Deploy key** di GitHub, dan tukar URL kepada `git@github.com:bellnaza/cucikarpet.co.git`.)
 
-Repo ini public, jadi tiada kunci SSH diperlukan. Jika repo dijadikan private kemudian,
-tambah kunci SSH cPanel sebagai **Deploy key** di GitHub dan guna URL `git@github.com:bellnaza/cucikarpet.co.git`.
+## 5. Deploy pertama
 
-Pilihan B: zip folder `backend/` sahaja, upload melalui **File Manager** ke `/home/USER/cucikarpet/`, extract
-sehingga ada `/home/USER/cucikarpet/backend/artisan`.
-Jangan muat naik `vendor/`, `node_modules/`, `.env` atau `database/database.sqlite`.
+Git Version Control → **Manage** → tab **Pull or Deploy** → **Deploy HEAD Commit**.
 
-Kemudian dalam Terminal:
+Kali pertama, skrip menyalin kod ke `~/cucikarpet`, memasang pakej, mencipta
+`~/cucikarpet/.env` dengan kunci aplikasi baru, kemudian **berhenti** supaya anda boleh isi `.env`.
+
+Log deploy: `~/.cpanel/logs/` (nama fail bermula `vc_`). Atau jalankan sendiri dalam Terminal
+untuk lihat output terus:
 
 ```bash
-cd ~/cucikarpet/backend
-composer install --no-dev --optimize-autoloader
-cp .env.example .env
-php artisan key:generate
+bash ~/repositories/cucikarpet.co/backend/deploy/cpanel-deploy.sh
 ```
 
-## 4. Isi `.env`
+## 6. Isi `.env`
 
-Edit `~/cucikarpet/backend/.env` dalam File Manager:
+**File Manager** → tunjukkan fail tersembunyi (Settings → *Show Hidden Files*) →
+`cucikarpet/.env` → Edit. Tukar baris ini:
 
 ```
-APP_ENV=production
-APP_DEBUG=false
 APP_URL=https://cucikarpet.co
 
-DB_CONNECTION=mysql
-DB_HOST=localhost
-DB_PORT=3306
-DB_DATABASE=user_cucikarpet
-DB_USERNAME=user_cucikarpet
+DB_DATABASE=USER_cucikarpet
+DB_USERNAME=USER_ck
 DB_PASSWORD=kata-laluan-database
 
-MAIL_MAILER=resend
-MAIL_FROM_ADDRESS="order@cucikarpet.co"
-RESEND_API_KEY=re_xxxxxxxx
+TRUSTED_PROXIES=cloudflare
 
-ADMIN_EMAIL=emel-anda@cucikarpet.co
+MAIL_FROM_ADDRESS="order@cucikarpet.co"
+RESEND_API_KEY=re_xxxxxxxx          # dari langkah 10; boleh isi kemudian
+
+ADMIN_EMAIL=emel-anda@gmail.com
 ADMIN_PASSWORD=kata-laluan-admin-yang-kuat
 ```
 
-`RESEND_API_KEY` hanya disimpan di sini, di server. Jangan letak dalam kod atau hantar kepada sesiapa.
+Biarkan seperti asal: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`.
+**Jangan sekali-kali** set `APP_DEBUG=true` di server: ia mendedahkan kata laluan bila ada ralat.
 
-## 5. Sediakan database & fail
+`TRUSTED_PROXIES=cloudflare` penting: tanpanya semua pelanggan kelihatan datang dari IP
+Cloudflare yang sama, dan had 5 tempahan seminit dikongsi oleh semua orang.
+
+## 7. Deploy kali kedua
+
+**Deploy HEAD Commit** sekali lagi. Kali ini skrip:
+
+- menjalankan migration database
+- mengisi harga karpet, Team A/B dan akaun admin pertama (hanya bila database kosong)
+- menyambung folder foto (`public/storage`)
+- membina cache
+
+Di hujung log ada baris cron yang tepat untuk server anda (langkah 9).
+
+## 8. Halakan domain ke aplikasi
+
+`cucikarpet.co` ialah domain utama akaun, jadi folder web ialah `public_html`.
+Dalam **Terminal**:
 
 ```bash
-php artisan migrate --force
-php artisan db:seed --force          # harga karpet, Team A/B, akaun admin pertama
-php artisan storage:link             # foto karpet
-php artisan filament:optimize
-php artisan optimize
+mv ~/public_html ~/public_html.lama
+ln -s ~/cucikarpet/public ~/public_html
 ```
 
-Selepas log masuk pertama, buang `ADMIN_PASSWORD` dari `.env`.
+(`public_html.lama` menyimpan `php.ini` dan `cgi-bin` asal. Padam selepas semuanya berjalan.)
 
-**Jangan** jalankan `DemoSeeder` di server: ia untuk ujian sahaja.
+Kemudian:
 
-## 6. Halakan domain ke folder `public`
+1. Buka **MultiPHP INI Editor** sekali lagi dan simpan tetapan langkah 1.3 (ia akan menulis
+   `php.ini` baru ke folder yang betul). Fail itu disekat dari web dan tidak disentuh deploy.
+2. **SSL/TLS Status** → **Run AutoSSL**. Tunggu `cucikarpet.co` dan `www` bertanda hijau.
+3. Cloudflare → **SSL/TLS** → tukar ke **Full (strict)**.
 
-Paling mudah: cPanel → **Domains** → edit `cucikarpet.co` → tukar **Document Root** kepada `cucikarpet/backend/public`.
+Buka `https://cucikarpet.co`: laman web pelanggan sepatutnya muncul.
 
-Jika hosting tidak benarkan, buang isi `public_html` dan buat symlink:
+## 9. Cron (wajib)
 
-```bash
-rm -rf ~/public_html
-ln -s ~/cucikarpet/backend/public ~/public_html
-```
-
-## 7. Cron (wajib, untuk emel)
-
-cPanel → **Cron Jobs** → **Once Per Minute** (`* * * * *`):
+cPanel → **Cron Jobs** → **Once Per Minute** (`* * * * *`). Command (salin dari hujung log deploy;
+contoh untuk PHP 8.4):
 
 ```
-cd /home/USER/cucikarpet/backend && php artisan schedule:run >> /dev/null 2>&1
+cd /home/USER/cucikarpet && /opt/cpanel/ea-php84/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Ini menghantar emel dalam baris gilir setiap minit. Tanpa cron, emel kekal "Dalam baris gilir".
-Jika `php` dalam cron bukan versi 8.2+, guna laluan penuh, contoh `/usr/local/bin/ea-php83`.
+Cron ini menghantar emel dalam baris gilir setiap minit. Tanpanya, emel kekal "Dalam baris gilir".
 
-## 8. Resend
+## 10. Emel: Resend (hantar) + Cloudflare Email Routing (terima)
 
-1. Daftar di resend.com → **Domains** → Add `cucikarpet.co`
-2. Masukkan rekod DNS yang Resend beri dalam cPanel → **Zone Editor** (TXT untuk SPF & DKIM, MX untuk bounce)
-3. Tunggu status **Verified**
-4. **API Keys** → Create, kebenaran **Sending access** → salin ke `RESEND_API_KEY` dalam `.env`
-5. `php artisan config:cache`
+**Menghantar** (resit, notifikasi order) melalui Resend:
 
-Uji: cipta order dengan emel anda sendiri, kemudian semak menu **Emel pelanggan** dalam admin.
+1. resend.com → **Domains** → **Add Domain** → `cucikarpet.co`, region terdekat (contoh Tokyo/Singapore)
+2. Resend beri beberapa rekod DNS (TXT `resend._domainkey`, MX dan TXT untuk `send`).
+   Masukkan dalam **Cloudflare → DNS**, bukan cPanel Zone Editor (Cloudflare yang menjawab DNS anda).
+   Set setiap rekod **DNS only** (awan kelabu).
+   Rekod ini di subdomain `send`, jadi ia tidak mengganggu Email Routing di domain utama.
+3. Tunggu status **Verified** di Resend
+4. **API Keys** → Create → kebenaran **Sending access**, domain `cucikarpet.co`
+5. Salin ke `RESEND_API_KEY` dalam `~/cucikarpet/.env`, kemudian dalam Terminal:
 
-## 9. HTTPS
+   ```bash
+   cd ~/cucikarpet && php artisan config:cache
+   ```
 
-cPanel → **SSL/TLS Status** → Run AutoSSL. Fail `public/.htaccess` sudah paksa HTTPS, dan aplikasi menambah header keselamatan (HSTS hanya bila `APP_ENV=production`).
+**Menerima** (pelanggan balas emel ke `order@cucikarpet.co`):
+Cloudflare → **Email → Email Routing** → **Routing rules** → tambah `order@cucikarpet.co` →
+hantar ke Gmail anda. Ulang untuk `admin@cucikarpet.co` jika perlu.
+
+## 11. Senarai semak selepas pasang
+
+- [ ] `https://cucikarpet.co` dibuka, gembok hijau, tiada amaran
+- [ ] `http://cucikarpet.co` dan `https://www.cucikarpet.co` terus ke `https://cucikarpet.co`
+- [ ] Hantar satu tempahan ujian dari borang dengan emel anda sendiri
+- [ ] `/admin` → log masuk dengan `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+- [ ] Tukar kata laluan admin (menu pengguna → profil), kemudian **padam `ADMIN_PASSWORD`** dari `.env`
+- [ ] Admin → **Emel pelanggan**: emel tempahan ujian bertanda **Dihantar** dalam masa 1–2 minit
+- [ ] Admin → **Pengguna & driver** → cipta akaun driver dengan peranan *Team pickup/delivery* dan pilih team
+- [ ] Driver log masuk di telefon di `https://cucikarpet.co/driver`, tambah ke Home Screen
+- [ ] Driver ambil karpet ujian dengan foto; foto kelihatan dalam order di admin
+- [ ] Padam tempahan ujian dari admin
 
 ## Kemas kini kod kemudian
 
-Pilihan A (Git): push ke GitHub dari Mac, kemudian cPanel → **Git Version Control** → **Manage** →
-tab **Pull or Deploy** → **Update from Remote** → **Deploy HEAD Commit**.
-Deploy menjalankan `.cpanel.yml` di akar repo: composer install, migrate, dan cache semula.
-Log deploy ada di `~/.cpanel/logs/`.
-Deploy pertama mesti dibuat secara manual (langkah 3–5), kerana `.env` belum wujud.
+1. Di Mac: commit dan push ke GitHub (`main`)
+2. cPanel → **Git Version Control** → **Manage** → **Pull or Deploy**
+3. **Update from Remote**, kemudian **Deploy HEAD Commit**
 
-Atau secara manual dalam Terminal:
+Semasa deploy, laman masuk mod penyelenggaraan beberapa saat dan kembali sendiri.
 
-```bash
-cd ~/cucikarpet
-git pull
-cd backend
-composer install --no-dev --optimize-autoloader
-php artisan migrate --force
-php artisan optimize
-php artisan filament:optimize
-```
+## Backup
 
-## Team pickup & delivery
+- cPanel → **Backup** (atau **JetBackup**): muat turun backup database setiap minggu
+- Foto karpet: `~/cucikarpet/storage/app/public/order-photos`
+- Simpan salinan `~/cucikarpet/.env` di tempat selamat (password manager), bukan di GitHub
 
-Admin → **Pengguna & driver** → New: peranan **Team pickup/delivery**, pilih team.
-Driver log masuk di `https://cucikarpet.co/driver` dan nampak tugasan team mereka sahaja.
-Di telefon: Chrome/Safari → menu → **Add to Home Screen**.
+## Masalah biasa
+
+| Masalah | Punca & penyelesaian |
+|---|---|
+| "Too many redirects" | Cloudflare SSL pada **Flexible**. Tukar ke **Full (strict)**. |
+| Ralat 526 / 525 dari Cloudflare | Sijil server belum ada. Tukar sementara ke **Full**, Run AutoSSL, kemudian **Full (strict)**. |
+| Ralat 500 | Lihat `~/cucikarpet/storage/logs/laravel.log`. Biasanya `.env` salah (database). |
+| "419 Page Expired" bila log masuk | Buka melalui `https://`, dan pastikan `APP_URL` betul. Kosongkan cookie dan cuba lagi. |
+| Emel kekal "Dalam baris gilir" | Cron tiada atau salah PHP. Semak langkah 9. |
+| Emel "Gagal" | `RESEND_API_KEY` salah, atau domain belum Verified di Resend. Butang **Hantar semula** ada di admin. |
+| Foto tidak muncul | `ls -la ~/cucikarpet/public/storage` mesti symlink. Jika tiada: `cd ~/cucikarpet && php artisan storage:link` |
+| Upload foto gagal | Naikkan `upload_max_filesize` / `post_max_size` (langkah 1.3); matikan Bot Fight Mode. |
+| Butang admin/driver tidak berfungsi | Matikan Rocket Loader di Cloudflare, kemudian Purge Cache. |
+| Driver nampak "403" | Akaun driver tiada team. Admin → Pengguna & driver → pilih team. |
+| **Deploy HEAD Commit** kelabu | Tekan **Update from Remote** dahulu. Jangan edit fail dalam `~/repositories/cucikarpet.co`. |
+| `composer` / PHP tidak dijumpai dalam deploy | Jalankan skrip dalam Terminal dengan `PHP_BIN=/opt/cpanel/ea-php84/root/usr/bin/php`, atau pasang `composer.phar` (langkah 1.5). |

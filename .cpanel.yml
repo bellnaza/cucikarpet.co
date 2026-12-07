@@ -1,13 +1,7 @@
 ---
-# cPanel → Git Version Control → "Deploy HEAD Commit" runs these tasks.
-# The repo is cloned to ~/cucikarpet and Laravel lives in ~/cucikarpet/backend,
-# which is also where the domain's document root points (backend/public).
-# .env, vendor/ and storage/ stay on the server and are never in git.
+# cPanel → Git Version Control → "Deploy HEAD Commit" runs this from the repo root.
+# All the work is in backend/deploy/cpanel-deploy.sh (also runnable by hand over SSH).
+# See backend/DEPLOY-CPANEL.md.
 deployment:
   tasks:
-    - export APP=$HOME/cucikarpet/backend
-    - export COMPOSER=$(command -v composer || echo /opt/cpanel/composer/bin/composer)
-    - cd $APP && $COMPOSER install --no-dev --optimize-autoloader --no-interaction
-    - cd $APP && php artisan migrate --force
-    - cd $APP && php artisan optimize
-    - cd $APP && php artisan filament:optimize
+    - /bin/bash backend/deploy/cpanel-deploy.sh

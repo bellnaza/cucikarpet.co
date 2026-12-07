@@ -27,6 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(isSimple: false)
             ->brandName('cucikarpet.co · Admin')
             ->favicon(asset('assets/cucikarpet-logo.png'))
             ->colors([
