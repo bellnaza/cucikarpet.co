@@ -252,6 +252,30 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
 @media (max-width:640px){.todo{grid-template-columns:1fr}}
 .alt{background:var(--sky-soft)}
 @media (prefers-reduced-motion:no-preference){.btn,.chip,.tag{transition:filter .15s,border-color .15s,background .15s}}
+/* pre-payment confirmation (shown before sending the customer to SecurePay) */
+.paydlg{border:0;padding:0;border-radius:20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--fg);box-shadow:0 24px 70px rgba(6,19,46,.35);overflow:auto}
+.paydlg::backdrop{background:rgba(6,19,46,.55);backdrop-filter:blur(3px)}
+.paydlg .pd-head{background:var(--brand);color:var(--on-brand);padding:22px 24px 18px;position:relative}
+.paydlg .pd-head .eyebrow{color:var(--sky);margin:0 0 4px}
+.paydlg .pd-head h3{font-family:var(--f-display);font-size:1.35rem;margin:0;line-height:1.25}
+.paydlg .pd-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.1rem;cursor:pointer}
+.paydlg .pd-x:hover{background:rgba(255,255,255,.26)}
+.paydlg .pd-body{padding:20px 24px 22px;display:grid;gap:16px}
+.pd-amt{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--sky-soft);border:1.5px solid var(--accent);border-radius:var(--r);padding:14px 16px}
+.pd-amt span{font-size:.9rem;color:var(--muted)}
+.pd-amt b{font-family:var(--f-display);font-size:1.9rem;line-height:1;color:var(--accent)}
+.pd-rows{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:.93rem}
+.pd-rows dt{color:var(--muted)}
+.pd-rows dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.pd-steps{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s;font-size:.9rem}
+.pd-steps li{display:flex;gap:10px;align-items:flex-start}
+.pd-steps li::before{counter-increment:s;content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:.75rem;font-weight:700;display:grid;place-items:center}
+.pd-note{font-size:.82rem;color:var(--muted);margin:0;display:flex;gap:8px;align-items:flex-start}
+.pd-note svg{flex:none;width:16px;height:16px;margin-top:2px}
+.pd-actions{display:grid;gap:8px}
+.pd-actions .btn{justify-content:center;width:100%;padding:14px 20px}
+.pd-actions .btn[disabled]{opacity:.7;cursor:wait}
+@media (max-width:520px){.paydlg{margin:auto auto 0;width:100vw;max-width:100vw;border-radius:20px 20px 0 0;max-height:92dvh}}
 </style>
 
 </head>
@@ -396,6 +420,34 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
       <button type="submit" class="btn btn-go" style="justify-self:start"><span class="ms">Teruskan &amp; bayar deposit RM{{ (float) $deposit }}</span><span class="en">Continue &amp; pay RM{{ (float) $deposit }} deposit</span></button>
       <p class="small" style="color:var(--muted);font-size:.85rem"><span class="ms">Harga muktamad selepas karpet diukur semasa pickup. Baki dibayar semasa hantar. Batal sekurang-kurangnya {{ config('cucikarpet.refund_cutoff_hours') }} jam sebelum pickup untuk dapatkan semula deposit.</span><span class="en">Final price is confirmed after measuring at pickup. Pay the balance on delivery. Cancel at least {{ config('cucikarpet.refund_cutoff_hours') }} hours before pickup to get the deposit back.</span></p>
     </form>
+
+  <dialog class="paydlg" id="paydlg" aria-labelledby="pd-title">
+    <div class="pd-head">
+      <p class="eyebrow"><span class="ms">Langkah terakhir</span><span class="en">Last step</span></p>
+      <h3 id="pd-title"><span class="ms">Semak &amp; bayar deposit</span><span class="en">Check &amp; pay the deposit</span></h3>
+      <button type="button" class="pd-x" data-close aria-label="Tutup / Close">✕</button>
+    </div>
+    <div class="pd-body">
+      <div class="pd-amt"><span><span class="ms">Bayar sekarang (FPX)</span><span class="en">Pay now (FPX)</span></span><b class="tnum">RM{{ number_format((float) $deposit, 2) }}</b></div>
+      <dl class="pd-rows">
+        <dt><span class="ms">Nama</span><span class="en">Name</span></dt><dd id="pd-name"></dd>
+        <dt><span class="ms">Pickup</span><span class="en">Pickup</span></dt><dd id="pd-pickup"></dd>
+        <dt><span class="ms">Alamat</span><span class="en">Address</span></dt><dd id="pd-address"></dd>
+        <dt><span class="ms">Karpet</span><span class="en">Rugs</span></dt><dd id="pd-items" class="tnum"></dd>
+        <dt><span class="ms">Baki semasa hantar</span><span class="en">Balance on delivery</span></dt><dd id="pd-balance" class="tnum"></dd>
+      </dl>
+      <ol class="pd-steps">
+        <li><span><span class="ms">Anda dibawa ke <b>SecurePay</b> untuk bayar RM{{ (float) $deposit }} melalui FPX (online banking).</span><span class="en">You go to <b>SecurePay</b> to pay RM{{ (float) $deposit }} by FPX (online banking).</span></span></li>
+        <li><span><span class="ms">Selepas bayar, anda kembali ke cucikarpet.co secara automatik.</span><span class="en">After paying, you come back to cucikarpet.co automatically.</span></span></li>
+        <li><span><span class="ms">Kami sahkan tempahan dan hantar emel ke <b id="pd-email"></b>.</span><span class="en">We confirm the booking and email <b id="pd-email-en"></b>.</span></span></li>
+      </ol>
+      <p class="pd-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><span class="ms">Bayaran diproses dengan selamat oleh SecurePay. Kami tidak menyimpan maklumat bank anda. Batal sekurang-kurangnya {{ config('cucikarpet.refund_cutoff_hours') }} jam sebelum pickup untuk dapatkan semula deposit.</span><span class="en">Payment is handled securely by SecurePay. We never see your bank details. Cancel at least {{ config('cucikarpet.refund_cutoff_hours') }} hours before pickup to get the deposit back.</span></span></p>
+      <div class="pd-actions">
+        <button type="button" class="btn btn-go" id="pd-pay"><span class="ms">Bayar RM{{ (float) $deposit }} dengan FPX</span><span class="en">Pay RM{{ (float) $deposit }} with FPX</span></button>
+        <button type="button" class="btn btn-ghost" data-close><span class="ms">Kembali &amp; ubah</span><span class="en">Go back &amp; edit</span></button>
+      </div>
+    </div>
+  </dialog>
   </div></section>
 
   <section class="blk" id="cara"><div class="wrap">
@@ -447,7 +499,7 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
 </main>
 
 
-<script>window.CK_CFG = @json(["rates" => $rates, "freeFrom" => $freeFrom, "pickupFee" => $pickupFee]);</script>
+<script>window.CK_CFG = {!! json_encode(["rates" => $rates, "freeFrom" => $freeFrom, "pickupFee" => $pickupFee, "deposit" => (float) $deposit], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};</script>
 <script>
 (function(){
   var CFG = window.CK_CFG || {}; var FREE_FROM = CFG.freeFrom || 150, PICKUP_FEE = CFG.pickupFee || 15;
@@ -544,11 +596,44 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
     el.textContent = n ? t("Karpet dari kalkulator: "+n+" · anggaran "+rm(sub+feeFor(sub)),"Rugs from the calculator: "+n+" · estimate "+rm(sub+feeFor(sub))) : t("Tambah karpet dalam kalkulator di atas dahulu.","Add your rugs in the calculator above first.");
   }
   if (bookform) {
+    // Submit → check the form → show the summary dialog → "Bayar" really submits (to SecurePay).
+    var dlg = document.getElementById("paydlg"), payBtn = document.getElementById("pd-pay");
+    function val(id){ var el=document.getElementById(id); return el ? el.value.trim() : ""; }
+    function fillDialog(items){
+      var n=items.reduce(function(s,i){return s+i.q;},0);
+      var sub=rows.reduce(function(s,r){return s+lineSq(r)*byId[r.type].rate;},0), est=sub+feeFor(sub);
+      var d=new Date(val("b-date")+"T00:00:00");
+      var day=isNaN(d) ? val("b-date") : d.toLocaleDateString(lang==="en"?"en-MY":"ms-MY",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+      document.getElementById("pd-name").textContent=val("b-name");
+      document.getElementById("pd-pickup").textContent=day+", "+val("b-slot");
+      document.getElementById("pd-address").textContent=val("b-address")+(val("b-area")?", "+val("b-area"):"");
+      document.getElementById("pd-items").textContent=n+t(" karpet · anggaran "," rug"+(n>1?"s":"")+" · estimate ")+rm(est);
+      document.getElementById("pd-balance").textContent="± "+rm(Math.max(0,est-(CFG.deposit||0)));
+      document.getElementById("pd-email").textContent=val("b-email");
+      document.getElementById("pd-email-en").textContent=val("b-email");
+    }
+    function closeDlg(){ if (dlg.open) dlg.close(); }
     bookform.addEventListener("submit", function(e){
+      e.preventDefault();
       var items = rows.filter(function(r){return lineSq(r)>0;}).map(function(r){return {type: byId[r.type].code, w: num(r.w), l: num(r.l), q: Math.max(1,Math.floor(num(r.q))||1)};});
-      if (!items.length) { e.preventDefault(); document.getElementById("kira").scrollIntoView(); return; }
+      if (!items.length) { document.getElementById("kira").scrollIntoView(); return; }
+      if (!bookform.checkValidity()) { bookform.reportValidity(); return; }
       document.getElementById("items_json").value = JSON.stringify(items);
+      if (!dlg || typeof dlg.showModal !== "function") { bookform.submit(); return; } // very old browsers: go straight on
+      fillDialog(items);
+      dlg.showModal();
+      payBtn.focus();
     });
+    payBtn.addEventListener("click", function(){
+      payBtn.disabled = true;
+      payBtn.textContent = t("Membawa anda ke SecurePay…","Taking you to SecurePay…");
+      bookform.submit();
+    });
+    dlg.querySelectorAll("[data-close]").forEach(function(b){ b.addEventListener("click", closeDlg); });
+    dlg.addEventListener("click", function(e){ if (e.target === dlg) closeDlg(); }); // click on the backdrop
+    // Back button from SecurePay restores this page from cache: make the button usable again.
+    window.addEventListener("pageshow", function(){ closeDlg(); if (payBtn.disabled) { payBtn.disabled=false; payBtn.innerHTML=payBtn.getAttribute("data-label"); } });
+    payBtn.setAttribute("data-label", payBtn.innerHTML);
     document.getElementById("rows").addEventListener("input", bookSummary);
     document.getElementById("rows").addEventListener("click", function(){ setTimeout(bookSummary, 0); });
     document.getElementById("addrow").addEventListener("click", function(){ setTimeout(bookSummary, 0); });
