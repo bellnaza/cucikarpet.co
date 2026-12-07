@@ -15,9 +15,15 @@ class OrderMail extends Mailable
 
     public const TEMPLATES = [
         'diterima' => 'Tempahan diterima',
+        'disahkan' => 'Tempahan disahkan',
         'pickup' => 'Pickup dijadual',
         'hantar' => 'Karpet dalam perjalanan',
         'selesai' => 'Resit',
+        'batal' => 'Tempahan dibatalkan',
+        'dipulangkan' => 'Deposit dipulangkan',
+        // To the business (CK_ADMIN_NOTIFY_EMAIL), not the customer.
+        'admin_baru' => '[Admin] Tempahan baru perlu disahkan',
+        'admin_batal' => '[Admin] Pelanggan batalkan tempahan',
     ];
 
     public function __construct(public Order $order, public string $template) {}

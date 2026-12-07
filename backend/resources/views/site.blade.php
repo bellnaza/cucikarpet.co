@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Cuci karpet gulung & portable di Kuala Lumpur & Selangor. Kami ambil, cuci & hantar balik. Dari RM2 sekaki persegi. Tempah di WhatsApp.">
+<meta name="description" content="Cuci karpet gulung & portable di Kuala Lumpur & Selangor. Kami ambil, cuci & hantar balik. Dari RM2 sekaki persegi. Tempah online, deposit RM20.">
 <link rel="icon" href="{{ asset('assets/cucikarpet-logo.png') }}">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* booking form */
@@ -19,6 +19,9 @@ textarea{min-height:72px;resize:vertical}
 .errbox ul{margin:6px 0 0;padding-left:18px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .bookitems{font-size:.92rem;color:var(--muted)}
+select option:disabled{color:#999}
+.support{font-size:.85rem;opacity:.85}
+.support a{color:inherit}
 </style>
 <title>cucikarpet.co</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +88,9 @@ nav.links a:hover{opacity:1;background:rgba(255,255,255,.1)}
 .btn-wa{background:var(--wa);color:#fff}
 .btn-wa:hover{filter:brightness(1.08)}
 .btn-light{background:var(--on-brand);color:var(--brand-deep)}
+.btn-go{background:var(--brand);color:#fff;font-weight:600}
+.btn-go:hover{filter:brightness(1.12)}
+.hero .btn-go{background:var(--sky);color:var(--brand-deep)}
 .btn-ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
 .btn-ghost:hover{border-color:var(--accent)}
 .btn svg{width:18px;height:18px;flex:none}
@@ -255,6 +261,7 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
     <a href="#kira"><span class="ms">Kira harga</span><span class="en">Estimate</span></a>
     <a href="#cara"><span class="ms">Cara</span><span class="en">How it works</span></a>
     <a href="#soalan"><span class="ms">Soalan</span><span class="en">FAQ</span></a>
+    <a href="{{ route('track.form') }}"><span class="ms">Semak order</span><span class="en">Track order</span></a>
   </nav>
   <div class="seg" role="group" aria-label="Bahasa / Language">
     <button type="button" id="lang-ms" aria-pressed="true">BM</button>
@@ -267,12 +274,9 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
     <div>
       <div class="eyebrow"><span class="ms">Cuci karpet gulung &amp; portable</span><span class="en">Rug &amp; portable carpet cleaning</span></div>
       <h1><span class="ms">Karpet kotor? Kami <em>ambil, cuci</em> &amp; hantar balik.</span><span class="en">Dirty rug? We <em>pick it up, clean it</em> and bring it back.</span></h1>
-      <p class="sub"><span class="ms">Harga ikut keluasan, dari RM2 sekaki persegi. Kira anggaran dalam beberapa saat, kemudian tempah terus di WhatsApp.</span><span class="en">Priced by area, from RM2 per square foot. Get an estimate in seconds, then book straight on WhatsApp.</span></p>
+      <p class="sub"><span class="ms">Harga ikut keluasan, dari RM2 sekaki persegi. Kira anggaran dalam beberapa saat, kemudian tempah &amp; pilih slot pickup terus di sini.</span><span class="en">Priced by area, from RM2 per square foot. Get an estimate in seconds, then book a pickup slot right here.</span></p>
       <div class="ctas">
-        <a class="btn btn-wa wa-link" href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
-          <span class="ms">Tempah di WhatsApp</span><span class="en">Book on WhatsApp</span>
-        </a>
+        <a class="btn btn-go" href="#tempah"><span class="ms">Tempah sekarang</span><span class="en">Book now</span></a>
         <a class="btn btn-light" href="#kira"><span class="ms">Kira harga</span><span class="en">Get an estimate</span></a>
       </div>
       <div class="facts">
@@ -327,14 +331,14 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
       <p class="lede"><span class="ms">Lebar × panjang (kaki) × kadar jenis karpet. Contoh di bawah untuk karpet saiz biasa 5 × 7 kaki (35 sqft).</span><span class="en">Width × length (feet) × the rate for your carpet type. Examples below use a common 5 × 7 ft rug (35 sq ft).</span></p>
     </div>
     <div class="tags" id="tags"></div>
-    <p class="note"><span class="ms">Ukuran akhir diambil oleh team kami semasa pickup. Tak pasti jenis karpet anda? Hantar gambar di WhatsApp.</span><span class="en">Our team takes the final measurement at pickup. Not sure which type you have? Send us a photo on WhatsApp.</span></p>
+    <p class="note"><span class="ms">Ukuran akhir diambil oleh team kami semasa pickup. Tak pasti jenis karpet anda? Pilih yang paling hampir; team kami sahkan semasa pickup.</span><span class="en">Our team takes the final measurement at pickup. Not sure which type you have? Pick the closest; our team checks it at pickup.</span></p>
   </div></section>
 
   <section class="blk calcband" id="kira"><div class="wrap">
     <div class="head">
       <div class="eyebrow"><span class="ms">Kalkulator</span><span class="en">Calculator</span></div>
       <h2><span class="ms">Kira anggaran harga</span><span class="en">Work out your estimate</span></h2>
-      <p class="lede"><span class="ms">Tambah setiap karpet, kemudian hantar senarai ini terus ke WhatsApp kami.</span><span class="en">Add each rug, then send the list straight to our WhatsApp.</span></p>
+      <p class="lede"><span class="ms">Tambah setiap karpet, kemudian teruskan ke borang tempahan di bawah.</span><span class="en">Add each rug, then carry on to the booking form below.</span></p>
     </div>
     <div class="calc">
       <div class="panel">
@@ -356,14 +360,7 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
         <div class="line"><span><span class="ms">Kos cucian</span><span class="en">Cleaning</span></span><span id="tsub">RM0.00</span></div>
         <div class="line"><span>Pickup &amp; <span class="ms">hantar</span><span class="en">delivery</span></span><span id="tfee">RM0.00</span></div>
         <p class="small"><span class="ms">Pickup &amp; hantar percuma untuk tempahan RM150 ke atas. Bawah RM150, caj RM15. Harga muktamad selepas karpet diukur semasa pickup.</span><span class="en">Free pickup &amp; delivery for orders of RM150 and above. Below RM150, a RM15 charge applies. Final price is confirmed after we measure at pickup.</span></p>
-        <a class="btn btn-wa wa-link" href="#" target="_blank" rel="noopener" id="wa-send">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
-          <span class="ms">Hantar ke WhatsApp</span><span class="en">Send to WhatsApp</span>
-        </a>
-        <div class="copyline">
-          <button type="button" class="btn btn-ghost" id="copymsg"><span class="ms">Salin mesej</span><span class="en">Copy message</span></button>
-        </div>
-        <div class="status" id="copystatus"></div>
+        <a class="btn btn-go" href="#tempah"><span class="ms">Teruskan tempahan →</span><span class="en">Continue to booking →</span></a>
       </aside>
     </div>
   </div></section>
@@ -372,15 +369,8 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
     <div class="head">
       <div class="eyebrow"><span class="ms">Tempah pickup</span><span class="en">Book a pickup</span></div>
       <h2><span class="ms">Tempah terus di sini</span><span class="en">Book right here</span></h2>
-      <p class="lede"><span class="ms">Karpet dari kalkulator di atas akan dihantar bersama tempahan. Kami sahkan tarikh pickup melalui WhatsApp.</span><span class="en">The rugs from the calculator above are sent with your booking. We confirm the pickup date on WhatsApp.</span></p>
+      <p class="lede"><span class="ms">Karpet dari kalkulator di atas dihantar bersama tempahan. Pilih tarikh &amp; slot, kemudian bayar deposit RM{{ (float) $deposit }} secara online (FPX) untuk kunci slot. Deposit ditolak daripada jumlah akhir.</span><span class="en">The rugs from the calculator above are sent with your booking. Choose a date and slot, then pay a RM{{ (float) $deposit }} deposit online (FPX) to lock it in. The deposit comes off your final bill.</span></p>
     </div>
-    @if (session('booking'))
-      <div class="okbox" role="status">
-        <b><span class="ms">Tempahan diterima: </span><span class="en">Booking received: </span>{{ session('booking.number') }}</b>
-        <span><span class="ms">{{ session('booking.carpets') }} karpet · anggaran {{ session('booking.total') }}. Kami akan WhatsApp anda untuk sahkan pickup.</span><span class="en">{{ session('booking.carpets') }} rugs · estimate {{ session('booking.total') }}. We will WhatsApp you to confirm pickup.</span></span>
-        @if (session('booking.email'))<span class="small"><span class="ms">Salinan dihantar ke emel anda.</span><span class="en">A copy was sent to your email.</span></span>@endif
-      </div>
-    @else
     @if ($errors->any())
       <div class="errbox" role="alert"><b><span class="ms">Semak borang:</span><span class="en">Please check the form:</span></b>
         <ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
@@ -392,18 +382,17 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
       <p class="bookitems" id="bookitems"></p>
       <div class="book">
         <label class="f" for="b-name"><span><span class="ms">Nama</span><span class="en">Name</span></span><input type="text" id="b-name" name="name" required maxlength="120" value="{{ old('name') }}" autocomplete="name"></label>
-        <label class="f" for="b-phone"><span><span class="ms">Telefon (WhatsApp)</span><span class="en">Phone (WhatsApp)</span></span><input type="tel" id="b-phone" name="phone" required maxlength="30" value="{{ old('phone') }}" autocomplete="tel" placeholder="012-345 6789"></label>
-        <label class="f" for="b-email"><span><span class="ms">Emel (pilihan)</span><span class="en">Email (optional)</span></span><input type="email" id="b-email" name="email" maxlength="150" value="{{ old('email') }}" autocomplete="email"></label>
+        <label class="f" for="b-phone"><span><span class="ms">Telefon</span><span class="en">Phone</span></span><input type="tel" id="b-phone" name="phone" required maxlength="30" value="{{ old('phone') }}" autocomplete="tel" placeholder="012-345 6789"></label>
+        <label class="f" for="b-email"><span><span class="ms">Emel (pengesahan &amp; resit)</span><span class="en">Email (confirmation &amp; receipt)</span></span><input type="email" id="b-email" name="email" required maxlength="150" value="{{ old('email') }}" autocomplete="email"></label>
         <label class="f" for="b-area"><span><span class="ms">Kawasan</span><span class="en">Area</span></span><select id="b-area" name="area">@foreach (config('cucikarpet.areas') as $a)<option @selected(old('area') === $a)>{{ $a }}</option>@endforeach</select></label>
         <label class="f full" for="b-address"><span><span class="ms">Alamat pickup</span><span class="en">Pickup address</span></span><textarea id="b-address" name="address" required maxlength="500" autocomplete="street-address">{{ old('address') }}</textarea></label>
-        <label class="f" for="b-date"><span><span class="ms">Tarikh pickup pilihan</span><span class="en">Preferred pickup date</span></span><input type="date" id="b-date" name="pickup_date" value="{{ old('pickup_date') }}" min="{{ now()->toDateString() }}"></label>
-        <label class="f" for="b-slot"><span>Slot</span><select id="b-slot" name="pickup_slot">@foreach (config('cucikarpet.slots') as $sl)<option @selected(old('pickup_slot') === $sl)>{{ $sl }}</option>@endforeach</select></label>
+        <label class="f" for="b-date"><span><span class="ms">Tarikh pickup</span><span class="en">Pickup date</span></span><input type="date" id="b-date" name="pickup_date" required value="{{ old('pickup_date') }}" min="{{ today()->addDay()->toDateString() }}" max="{{ today()->addDays(59)->toDateString() }}"></label>
+        <label class="f" for="b-slot"><span>Slot</span><select id="b-slot" name="pickup_slot" required data-url="{{ route('booking.slots') }}">@foreach (config('cucikarpet.slots') as $sl)<option value="{{ $sl }}" @selected(old('pickup_slot') === $sl)>{{ $sl }}</option>@endforeach</select><small id="slotnote" style="color:var(--muted)"></small></label>
         <label class="f full" for="b-notes"><span><span class="ms">Nota (pilihan)</span><span class="en">Notes (optional)</span></span><textarea id="b-notes" name="notes" maxlength="500" placeholder="">{{ old('notes') }}</textarea></label>
       </div>
-      <button type="submit" class="btn btn-wa" style="justify-self:start"><span class="ms">Hantar tempahan</span><span class="en">Send booking</span></button>
-      <p class="small" style="color:var(--muted);font-size:.85rem"><span class="ms">Harga muktamad selepas karpet diukur semasa pickup. Bayar penuh semasa delivery.</span><span class="en">Final price is confirmed after measuring at pickup. Pay in full on delivery.</span></p>
+      <button type="submit" class="btn btn-go" style="justify-self:start"><span class="ms">Teruskan &amp; bayar deposit RM{{ (float) $deposit }}</span><span class="en">Continue &amp; pay RM{{ (float) $deposit }} deposit</span></button>
+      <p class="small" style="color:var(--muted);font-size:.85rem"><span class="ms">Harga muktamad selepas karpet diukur semasa pickup. Baki dibayar semasa hantar. Batal sekurang-kurangnya {{ config('cucikarpet.refund_cutoff_hours') }} jam sebelum pickup untuk dapatkan semula deposit.</span><span class="en">Final price is confirmed after measuring at pickup. Pay the balance on delivery. Cancel at least {{ config('cucikarpet.refund_cutoff_hours') }} hours before pickup to get the deposit back.</span></p>
     </form>
-    @endif
   </div></section>
 
   <section class="blk" id="cara"><div class="wrap">
@@ -412,16 +401,16 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
       <h2><span class="ms">Dari rumah anda dan kembali, bersih</span><span class="en">From your door and back, clean</span></h2>
     </div>
     <ol class="steps">
-      <li><h3><span class="ms">Tempah di WhatsApp</span><span class="en">Book on WhatsApp</span></h3><p><span class="ms">Hantar anggaran dari kalkulator atau gambar karpet. Kami sahkan tarikh pickup.</span><span class="en">Send the calculator estimate or a photo of your rug. We confirm a pickup date.</span></p></li>
+      <li><h3><span class="ms">Tempah online</span><span class="en">Book online</span></h3><p><span class="ms">Kira harga, pilih slot pickup dan bayar deposit RM{{ (float) $deposit }}. Kami sahkan melalui emel.</span><span class="en">Work out the price, choose a pickup slot and pay a RM{{ (float) $deposit }} deposit. We confirm by email.</span></p></li>
       <li><h3><span class="ms">Kami ambil</span><span class="en">We pick it up</span></h3><p><span class="ms">Team kami datang, ukur setiap karpet dan pasang tag supaya tidak tertukar.</span><span class="en">Our team comes over, measures each rug and tags it so nothing gets mixed up.</span></p></li>
       <li><h3><span class="ms">Cuci &amp; keringkan</span><span class="en">Wash &amp; dry</span></h3><p><span class="ms">Dicuci ikut jenis fabrik, kemudian dikeringkan sepenuhnya sebelum diperiksa.</span><span class="en">Washed to suit the fabric, then dried completely before a final check.</span></p></li>
-      <li><h3><span class="ms">Hantar balik</span><span class="en">Delivered back</span></h3><p><span class="ms">Karpet digulung kemas dan dihantar ke pintu anda. Bayar penuh semasa penghantaran, tiada deposit.</span><span class="en">Rolled up neatly and delivered to your door. Pay in full on delivery, no deposit.</span></p></li>
+      <li><h3><span class="ms">Hantar balik</span><span class="en">Delivered back</span></h3><p><span class="ms">Karpet digulung kemas dan dihantar ke pintu anda. Bayar baki semasa penghantaran.</span><span class="en">Rolled up neatly and delivered to your door. Pay the balance on delivery.</span></p></li>
     </ol>
   </div></section>
 
   <section class="blk" style="padding-top:0"><div class="wrap">
     <div class="info">
-      <div><div class="eyebrow"><span class="ms">Kawasan servis</span><span class="en">Service area</span></div><div class="v"><span class="ms">Lembah Klang: Kuala Lumpur &amp; Selangor</span><span class="en">Klang Valley: Kuala Lumpur &amp; Selangor</span></div><p class="small" style="color:var(--muted);font-size:.9rem"><span class="ms">Luar kawasan? Tanya kami di WhatsApp.</span><span class="en">Outside the area? Ask us on WhatsApp.</span></p></div>
+      <div><div class="eyebrow"><span class="ms">Kawasan servis</span><span class="en">Service area</span></div><div class="v"><span class="ms">Lembah Klang: Kuala Lumpur &amp; Selangor</span><span class="en">Klang Valley: Kuala Lumpur &amp; Selangor</span></div><p class="small" style="color:var(--muted);font-size:.9rem"><span class="ms">Luar kawasan? Tanya kami dahulu.</span><span class="en">Outside the area? Ask us first.</span></p></div>
       <div><div class="eyebrow"><span class="ms">Tempoh siap</span><span class="en">Turnaround</span></div><div class="v"><span class="ms">5–7 hari bekerja</span><span class="en">5–7 working days</span></div><p style="color:var(--muted);font-size:.9rem"><span class="ms">Bergantung pada cuaca dan jenis karpet.</span><span class="en">Depends on weather and carpet type.</span></p></div>
       <div><div class="eyebrow">Pickup &amp; <span class="ms">hantar</span><span class="en">delivery</span></div><div class="v"><span class="ms">Percuma dari RM150</span><span class="en">Free from RM150</span></div><p style="color:var(--muted);font-size:.9rem"><span class="ms">Bawah RM150, caj RM15 untuk ambil &amp; hantar.</span><span class="en">Below RM150, RM15 covers pickup and delivery.</span></p></div>
     </div>
@@ -434,21 +423,22 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
     </div>
     <div class="faq">
       <details open><summary><span class="ms">Bagaimana harga dikira?</span><span class="en">How is the price worked out?</span></summary><p><span class="ms">Lebar × panjang karpet dalam kaki, didarab dengan kadar jenis karpet. Contoh: karpet Standard 6 × 9 kaki = 54 sqft × RM3.20 = RM172.80. Pickup &amp; hantar percuma untuk tempahan RM150 ke atas; bawah RM150, caj RM15. Team kami ukur semula semasa pickup dan sahkan harga akhir.</span><span class="en">Rug width × length in feet, multiplied by the rate for its type. Example: a 6 × 9 ft Standard rug = 54 sq ft × RM3.20 = RM172.80. Pickup and delivery are free for orders of RM150 and above; below RM150 there is a RM15 charge. Our team re-measures at pickup and confirms the final price.</span></p></details>
-      <details><summary><span class="ms">Saya tak pasti jenis karpet saya.</span><span class="en">I'm not sure what type my rug is.</span></summary><p><span class="ms">Hantar gambar depan dan belakang karpet di WhatsApp. Kami akan beritahu kategori dan anggaran harga.</span><span class="en">Send a photo of the front and back on WhatsApp. We'll tell you the category and an estimate.</span></p></details>
+      <details><summary><span class="ms">Saya tak pasti jenis karpet saya.</span><span class="en">I'm not sure what type my rug is.</span></summary><p><span class="ms">Pilih jenis yang paling hampir dalam kalkulator. Team kami semak karpet semasa pickup dan sahkan harga sebelum dicuci.</span><span class="en">Pick the closest type in the calculator. Our team checks the rug at pickup and confirms the price before cleaning.</span></p></details>
       <details><summary><span class="ms">Berapa lama karpet saya akan siap?</span><span class="en">How long until my rug is back?</span></summary><p><span class="ms">Biasanya 5–7 hari bekerja dari pickup. Karpet tebal seperti shaggy mungkin ambil masa lebih lama untuk kering.</span><span class="en">Usually 5–7 working days from pickup. Thick rugs such as shaggy can take longer to dry.</span></p></details>
       <details><summary><span class="ms">Cuci karpet dinding-ke-dinding?</span><span class="en">Do you clean wall-to-wall carpet?</span></summary><p><span class="ms">Servis kami untuk karpet gulung dan portable yang boleh dibawa ke tempat cucian kami.</span><span class="en">Our service is for rugs and portable carpets that can be taken to our cleaning facility.</span></p></details>
-      <details><summary><span class="ms">Bagaimana cara bayar?</span><span class="en">How do I pay?</span></summary><p><span class="ms">Tiada deposit. Bayar penuh semasa karpet dihantar balik, secara tunai, DuitNow QR atau pindahan bank.</span><span class="en">No deposit. Pay in full when your rug is delivered back, by cash, DuitNow QR or bank transfer.</span></p></details>
+      <details><summary><span class="ms">Bagaimana cara bayar?</span><span class="en">How do I pay?</span></summary><p><span class="ms">Deposit RM{{ (float) $deposit }} dibayar online (FPX) semasa tempah untuk kunci slot pickup. Baki dibayar semasa karpet dihantar balik: tunai, DuitNow QR atau pindahan bank.</span><span class="en">A RM{{ (float) $deposit }} deposit is paid online (FPX) when you book, to lock in the pickup slot. The balance is paid when your rug comes back: cash, DuitNow QR or bank transfer.</span></p></details>
+      <details><summary><span class="ms">Boleh saya batal?</span><span class="en">Can I cancel?</span></summary><p><span class="ms">Boleh, melalui pautan dalam emel anda atau halaman <a href="{{ route('track.form') }}">Semak order</a>. Batal sekurang-kurangnya {{ config('cucikarpet.refund_cutoff_hours') }} jam sebelum slot pickup dan deposit dipulangkan melalui pindahan bank. Selepas itu, deposit tidak dipulangkan.</span><span class="en">Yes, from the link in your email or the <a href="{{ route('track.form') }}">Track order</a> page. Cancel at least {{ config('cucikarpet.refund_cutoff_hours') }} hours before the pickup slot and the deposit is refunded by bank transfer. After that, it is not refunded.</span></p></details>
     </div>
   </div></section>
 
   <section class="cta"><div class="wrap">
     <h2><span class="ms">Karpet anda patut bersih minggu ini.</span><span class="en">Your rug could be clean this week.</span></h2>
-    <a class="btn btn-light wa-link" href="#" target="_blank" rel="noopener"><span class="ms">Tempah pickup</span><span class="en">Book a pickup</span></a>
+    <a class="btn btn-light" href="#tempah"><span class="ms">Tempah pickup</span><span class="en">Book a pickup</span></a>
   </div></section>
 
   <footer><div class="wrap">
     <img class="logo" src="{{ asset('assets/cucikarpet-logo.png') }}" alt="cucikarpet.co">
-    <div>WhatsApp: <span class="num" id="wanum"></span><button type="button" id="copynum"><span class="ms">Salin</span><span class="en">Copy</span></button></div>
+    <div class="support"><a href="{{ route('track.form') }}"><span class="ms">Semak tempahan</span><span class="en">Track a booking</span></a> · <span class="ms">Ada soalan?</span><span class="en">Questions?</span> <a href="https://wa.me/{{ config('cucikarpet.whatsapp') }}" target="_blank" rel="noopener">WhatsApp {{ config('cucikarpet.whatsapp_display') }}</a></div>
     <div style="opacity:.75">© 2026 cucikarpet.co</div>
   </div></footer>
 </main>
@@ -457,8 +447,6 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
 <script>window.CK_CFG = @json(["rates" => $rates, "freeFrom" => $freeFrom, "pickupFee" => $pickupFee]);</script>
 <script>
 (function(){
-  var WA = "601174493244";
-  var WA_DISPLAY = "+60 11-7449 3244";
   var CFG = window.CK_CFG || {}; var FREE_FROM = CFG.freeFrom || 150, PICKUP_FEE = CFG.pickupFee || 15;
   function feeFor(sub){ return sub>0 && sub<FREE_FROM ? PICKUP_FEE : 0; }
   var TYPES = [
@@ -522,25 +510,6 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
     document.getElementById("total").textContent=rm(total+fee);
     document.getElementById("tarea").textContent=fmt(area)+" sqft";
     document.getElementById("tcount").textContent=count;
-    var href="https://wa.me/"+WA+"?text="+encodeURIComponent(message(total));
-    var links=document.querySelectorAll(".wa-link");
-    for(var k=0;k<links.length;k++) links[k].href = links[k].id==="wa-send" ? href : "https://wa.me/"+WA+"?text="+encodeURIComponent(t("Salam cucikarpet.co, saya nak tempah cuci karpet.","Hi cucikarpet.co, I'd like to book a carpet cleaning."));
-  }
-  function message(total){
-    var lines=[t("Salam cucikarpet.co, saya nak tempah cuci karpet:","Hi cucikarpet.co, I'd like to book a carpet cleaning:")];
-    rows.forEach(function(r,i){
-      var tp=byId[r.type], q=Math.max(1,Math.floor(num(r.q))||1), sq=lineSq(r);
-      lines.push((i+1)+". "+t(tp.ms,tp.en)+" "+fmt(num(r.w))+"×"+fmt(num(r.l))+" "+t("kaki","ft")+(q>1?" ×"+q:"")+" = "+fmt(sq)+" sqft ("+rm(sq*tp.rate)+")");
-    });
-    var fee=feeFor(total);
-    lines.push(t("Kos cucian: ","Cleaning: ")+rm(total));
-    lines.push(t("Pickup & hantar: ","Pickup & delivery: ")+(fee?rm(fee):t("Percuma","Free")));
-    lines.push(t("Anggaran jumlah: ","Estimated total: ")+rm(total+fee));
-    lines.push("");
-    lines.push(t("Nama:","Name:"));
-    lines.push(t("Alamat pickup:","Pickup address:"));
-    lines.push(t("Tarikh pilihan:","Preferred date:"));
-    return lines.join("\n");
   }
   rowsEl.addEventListener("input",function(e){
     var row=e.target.closest(".row"); if(!row) return;
@@ -562,24 +531,6 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
     });
   });
 
-  function copyText(txt, statusEl, okMsg){
-    function fallback(){
-      var ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
-      document.body.appendChild(ta); ta.select();
-      var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
-      document.body.removeChild(ta);
-      if(statusEl) statusEl.textContent = ok ? okMsg : t("Tak dapat salin. Sila salin secara manual.","Couldn't copy. Please copy it manually.");
-    }
-    try{
-      navigator.clipboard.writeText(txt).then(function(){ if(statusEl) statusEl.textContent=okMsg; }, fallback);
-    }catch(e){ fallback(); }
-  }
-  document.getElementById("copymsg").addEventListener("click",function(){
-    var total=rows.reduce(function(s,r){return s+lineSq(r)*byId[r.type].rate;},0);
-    copyText(message(total), document.getElementById("copystatus"), t("Mesej disalin. Tampal di WhatsApp kami.","Message copied. Paste it into our WhatsApp."));
-  });
-  document.getElementById("wanum").textContent=WA_DISPLAY;
-  document.getElementById("copynum").addEventListener("click",function(){ copyText(WA_DISPLAY.replace(/[^+\d]/g,""), null, ""); this.querySelector(lang==="en"?".en":".ms").textContent=t("Disalin","Copied"); });
 
   // booking form: send the calculator rows with the booking
   var bookform = document.getElementById("bookform");
@@ -600,6 +551,25 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
     document.getElementById("addrow").addEventListener("click", function(){ setTimeout(bookSummary, 0); });
     document.querySelectorAll(".chip").forEach(function(c){ c.addEventListener("click", function(){ setTimeout(bookSummary, 0); }); });
   }
+
+  // pickup slots already full on the chosen date
+  var dateEl = document.getElementById("b-date"), slotEl = document.getElementById("b-slot");
+  function checkSlots(){
+    if (!dateEl || !slotEl || !dateEl.value) return;
+    fetch(slotEl.getAttribute("data-url")+"?tarikh="+encodeURIComponent(dateEl.value), {headers:{Accept:"application/json"}})
+      .then(function(r){ return r.ok ? r.json() : {full:[]}; })
+      .then(function(d){
+        var full = d.full || [], firstFree = null;
+        Array.prototype.forEach.call(slotEl.options, function(o){
+          o.disabled = full.indexOf(o.value) > -1;
+          o.textContent = o.value + (o.disabled ? t(" (penuh)"," (full)") : "");
+          if (!o.disabled && firstFree === null) firstFree = o;
+        });
+        if (slotEl.selectedOptions[0] && slotEl.selectedOptions[0].disabled && firstFree) firstFree.selected = true;
+        document.getElementById("slotnote").textContent = full.length === slotEl.options.length ? t("Tarikh ini penuh. Pilih tarikh lain.","This date is full. Pick another date.") : "";
+      }).catch(function(){});
+  }
+  if (dateEl) { dateEl.addEventListener("change", checkSlots); checkSlots(); }
 
   // language
   function setLang(l){

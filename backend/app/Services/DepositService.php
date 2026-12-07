@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\DepositStatus;
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+/** The online booking deposit: pay, confirm, expire, cancel, refund. */
+class DepositService
+{
+    public function __construct(private SecurePay $gateway, private OrderService $orders) {}
+
+    /** A new payment attempt for the order's deposit; returns the SecurePay URL. */
+    public function startPayment(Order $order): string
+    {
+        $attempt = $order->payments()->count() + 1;
+        $payment = $order->payments()->create([
+            'reference' => $order->number.'-'.$attempt,
+            'amount' => $order->deposit_amount,
+            'kind' => 'deposit',
+        ]);
+
+        return $this->gateway->createPaymentUrl($payment);
+    }
+
+    /**
+     * Check one attempt with SecurePay and, if paid, mark the deposit paid.
+     * Safe to call many times (callback, browser return, expiry job): only the first one acts.
+     */
+    public function confirm(Payment $payment): bool
+    {
+        if ($payment->status === 'paid') {
+            return true;
+        }
+
+        try {
+            $status = $this->gateway->status($payment->reference);
+        } catch (Throwable $e) {
+            Log::warning('SecurePay status check failed', ['reference' => $payment->reference, 'error' => $e->getMessage()]);
+
+            return false;
+        }
+        if (! $status) {
+            return false;
+        }
+        if (! $status['paid']) {
+            $payment->update(['status' => 'failed', 'payload' => $status['raw']]);
+
+            return false;
+        }
+        if ($status['amount'] + 0.001 < (float) $payment->amount) {
+            Log::error('SecurePay paid amount is less than the deposit', ['reference' => $payment->reference, 'amount' => $status['amount']]);
+            $payment->update(['status' => 'mismatch', 'payload' => $status['raw']]);
+
+            return false;
+        }
+
+        $became = DB::transaction(function () use ($payment, $status) {
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->first();
+            if ($payment->status === 'paid') {
+                return false;
+            }
+            $payment->update([
+                'status' => 'paid', 'paid_at' => now(), 'payload' => $status['raw'],
+                'gateway_payment_id' => $status['payment_id'], 'receipt_url' => $status['receipt_url'],
+            ]);
+
+            $order = Order::whereKey($payment->order_id)->lockForUpdate()->first();
+            $order->update(['deposit_status' => DepositStatus::Paid, 'deposit_paid_at' => now()]);
+            $note = 'Deposit '.OrderPricing::rm($payment->amount).' dibayar · SecurePay '.$payment->reference;
+
+            if (in_array($order->status, [OrderStatus::Deposit, OrderStatus::Batal], true)) {
+                // Paid after the hold expired? Bring it back; admin still has to approve it.
+                $order->update(['status' => OrderStatus::Baru, 'cancelled_at' => null, 'cancel_reason' => null]);
+                $order->histories()->create(['status' => OrderStatus::Baru, 'note' => $note]);
+                $this->orders->queueEmail($order, 'diterima');
+                $this->notifyAdmin($order, 'admin_baru');
+            } else {
+                $order->histories()->create(['status' => $order->status, 'note' => $note]);
+            }
+
+            return true;
+        });
+
+        return $became || $payment->fresh()->status === 'paid';
+    }
+
+    /** Cancel website bookings whose deposit was never paid, freeing their slot. */
+    public function expireUnpaid(): int
+    {
+        $cutoff = now()->subMinutes((int) config('cucikarpet.deposit_hold_minutes'));
+        $count = 0;
+
+        Order::where('status', OrderStatus::Deposit->value)->where('created_at', '<', $cutoff)->with('payments')
+            ->each(function (Order $order) use (&$count) {
+                foreach ($order->payments->where('status', 'pending') as $payment) {
+                    if ($this->confirm($payment)) {
+                        return; // paid after all (callback missed)
+                    }
+                }
+                $order->update(['deposit_status' => DepositStatus::None, 'cancelled_at' => now(), 'cancel_reason' => 'Deposit tidak dibayar']);
+                $this->orders->changeStatus($order, OrderStatus::Batal, null, 'Deposit tidak dibayar dalam masa', notify: false);
+                $count++;
+            });
+
+        return $count;
+    }
+
+    /** Customer cancels from the tracking page. */
+    public function cancelByCustomer(Order $order, ?string $refundDetails = null): Order
+    {
+        return DB::transaction(function () use ($order, $refundDetails) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            if (! $order->canBeCancelledByCustomer()) {
+                throw new \DomainException('This order can no longer be cancelled online.');
+            }
+
+            $outcome = $order->deposit_status === DepositStatus::Paid ? $order->cancellationOutcome() : null;
+            $order->update([
+                'deposit_status' => $outcome ?? DepositStatus::None,
+                'cancelled_at' => now(),
+                'cancel_reason' => 'Dibatalkan oleh pelanggan',
+                'refund_details' => $outcome === DepositStatus::RefundDue ? $refundDetails : null,
+            ]);
+            $wasHold = $order->status === OrderStatus::Deposit; // never confirmed: no emails needed
+            $note = match ($outcome) {
+                DepositStatus::RefundDue => 'Dibatalkan pelanggan · deposit perlu dipulangkan',
+                DepositStatus::Forfeited => 'Dibatalkan pelanggan · lewat, deposit tidak dipulangkan',
+                default => 'Dibatalkan pelanggan',
+            };
+            $this->orders->changeStatus($order, OrderStatus::Batal, null, $note, notify: ! $wasHold);
+            if (! $wasHold) {
+                $this->notifyAdmin($order, 'admin_batal');
+            }
+
+            return $order;
+        });
+    }
+
+    /** Admin has transferred the deposit back. */
+    public function markRefunded(Order $order, ?User $by = null): Order
+    {
+        $order->update(['deposit_status' => DepositStatus::Refunded, 'refunded_at' => now()]);
+        $order->histories()->create([
+            'status' => $order->status,
+            'note' => 'Deposit '.OrderPricing::rm($order->deposit_amount).' dipulangkan',
+            'user_id' => $by?->id,
+        ]);
+        $this->orders->queueEmail($order, 'dipulangkan');
+
+        return $order;
+    }
+
+    private function notifyAdmin(Order $order, string $template): void
+    {
+        if ($to = config('cucikarpet.admin_notify_email')) {
+            $this->orders->queueEmail($order, $template, $to);
+        }
+    }
+}

@@ -200,7 +200,7 @@ class TodayRoute extends Page
     {
         return Action::make('completeDelivery')
             ->label(fn (array $arguments) => ($o = Order::find($arguments['order'] ?? 0)) && ! $o->isPaid()
-                ? 'Terima '.OrderPricing::rm($o->total).' & selesai'
+                ? 'Terima '.OrderPricing::rm($o->balanceDue()).' & selesai'
                 : 'Selesai hantar')
             ->icon('heroicon-o-check-circle')
             ->color('success')
@@ -211,7 +211,12 @@ class TodayRoute extends Page
                 ? [Forms\Components\Placeholder::make('paid')->label('')->content('Order ini sudah dibayar.')]
                 : [
                     Forms\Components\Placeholder::make('amount')->label('Jumlah perlu dikutip')
-                        ->content(OrderPricing::rm(Order::find($arguments['order'])?->total)),
+                        ->content(function () use ($arguments) {
+                            $o = Order::find($arguments['order']);
+
+                            return OrderPricing::rm($o?->balanceDue()).($o?->depositCredit() > 0
+                                ? ' (jumlah '.OrderPricing::rm($o->total).' tolak deposit '.OrderPricing::rm($o->depositCredit()).')' : '');
+                        }),
                     Forms\Components\Radio::make('payment_method')->label('Pelanggan bayar dengan')->options(PaymentMethod::class)->required(),
                 ])
             ->action(function (array $data, array $arguments) {
@@ -256,7 +261,7 @@ class TodayRoute extends Page
             'routeUrl' => $this->routeUrl($jobs),
             'left' => $left->count(),
             'rugs' => $left->sum(fn ($j) => $j['order']->items->count()),
-            'collect' => $left->filter(fn ($j) => $j['kind'] === 'delivery' && ! $j['order']->isPaid())->sum(fn ($j) => (float) $j['order']->total),
+            'collect' => $left->filter(fn ($j) => $j['kind'] === 'delivery' && ! $j['order']->isPaid())->sum(fn ($j) => $j['order']->balanceDue()),
             'teams' => auth()->user()->isAdmin() ? Team::where('active', true)->orderBy('name')->pluck('name', 'id') : collect(),
         ];
     }

@@ -32,8 +32,9 @@ class BookingTest extends CkTestCase
     public function test_booking_creates_a_website_order_with_one_tag_per_carpet(): void
     {
         Queue::fake();
+        config(['cucikarpet.deposit' => 0]); // deposit flow: see DepositFlowTest
 
-        $this->post('/tempah', $this->payload())->assertRedirect()->assertSessionHas('booking');
+        $this->post('/tempah', $this->payload())->assertRedirect();
 
         $order = Order::with('items', 'customer')->sole();
         $this->assertSame('website', $order->source);

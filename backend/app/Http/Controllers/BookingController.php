@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Models\CarpetType;
-use App\Services\OrderPricing;
+use App\Models\Order;
+use App\Services\DepositService;
 use App\Services\OrderService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class BookingController extends Controller
 {
@@ -18,11 +22,32 @@ class BookingController extends Controller
             'rates' => CarpetType::where('active', true)->pluck('rate_per_sqft', 'code')->map(fn ($r) => (float) $r),
             'freeFrom' => (float) config('cucikarpet.free_pickup_from'),
             'pickupFee' => (float) config('cucikarpet.pickup_fee'),
+            'deposit' => (float) config('cucikarpet.deposit'),
         ]);
     }
 
-    /** Booking form on the public website → a new order with source "website". */
-    public function store(Request $request, OrderService $orders): RedirectResponse
+    /** Slots already full on a date, for the booking form: {"full": ["Pagi (9–12)"]}. */
+    public function slots(Request $request): JsonResponse
+    {
+        $date = $request->validate(['tarikh' => ['required', 'date_format:Y-m-d']])['tarikh'];
+
+        return response()->json(['full' => array_values(array_filter(
+            config('cucikarpet.slots'),
+            fn ($slot) => self::slotTaken($date, $slot) >= config('cucikarpet.slot_capacity'),
+        ))]);
+    }
+
+    /** Bookings holding a slot: everything not cancelled, including unpaid holds. */
+    private static function slotTaken(string $date, string $slot): int
+    {
+        return Order::where('status', '!=', OrderStatus::Batal->value)->whereDate('pickup_date', $date)->where('pickup_slot', $slot)->count();
+    }
+
+    /**
+     * Booking form on the public website → an order waiting for its deposit,
+     * then off to SecurePay. Admin sees it once the deposit is paid.
+     */
+    public function store(Request $request, OrderService $orders, DepositService $deposits): RedirectResponse
     {
         // Bots fill the hidden "website" field; real visitors never see it.
         if ($request->filled('website')) {
@@ -34,11 +59,11 @@ class BookingController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{8,}$/'],
-            'email' => ['nullable', 'email', 'max:150'],
+            'email' => ['required', 'email', 'max:150'],
             'address' => ['required', 'string', 'max:500'],
             'area' => ['nullable', Rule::in(config('cucikarpet.areas'))],
-            'pickup_date' => ['nullable', 'date', 'after_or_equal:today', 'before:+60 days'],
-            'pickup_slot' => ['nullable', Rule::in(config('cucikarpet.slots'))],
+            'pickup_date' => ['required', 'date_format:Y-m-d', 'after:today', 'before:+60 days'],
+            'pickup_slot' => ['required', Rule::in(config('cucikarpet.slots'))],
             'notes' => ['nullable', 'string', 'max:500'],
             'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*.type' => ['required', 'string', Rule::exists('carpet_types', 'code')->where('active', true)],
@@ -48,7 +73,12 @@ class BookingController extends Controller
         ], [
             'items.required' => 'Tambah sekurang-kurangnya satu karpet dalam kalkulator.',
             'phone.regex' => 'Semak nombor telefon. Contoh: 012-345 6789',
+            'pickup_date.after' => 'Pickup paling awal esok.',
         ]);
+
+        if (self::slotTaken($data['pickup_date'], $data['pickup_slot']) >= config('cucikarpet.slot_capacity')) {
+            return back()->withErrors(['pickup_slot' => 'Slot ini sudah penuh. Pilih slot atau tarikh lain.'])->withInput();
+        }
 
         // One carpet per row × quantity, so each physical carpet gets its own tag (-01, -02…).
         $ids = CarpetType::pluck('id', 'code');
@@ -59,14 +89,14 @@ class BookingController extends Controller
             }
         }
         if (count($carpets) > 30) {
-            return back()->withErrors(['items' => 'Lebih 30 karpet? Hubungi kami di WhatsApp.'])->withInput();
+            return back()->withErrors(['items' => 'Lebih 30 karpet? Hubungi kami untuk sebut harga.'])->withInput();
         }
 
         $order = $orders->create(
             [
                 'name' => $data['name'],
                 'phone' => $data['phone'],
-                'email' => $data['email'] ?? null,
+                'email' => $data['email'],
                 'address' => $data['address'],
                 'area' => $data['area'] ?? null,
             ],
@@ -76,15 +106,23 @@ class BookingController extends Controller
                 'pickup_slot' => $data['pickup_slot'] ?? null,
                 'notes' => $data['notes'] ?? null,
                 'source' => 'website',
+                'deposit' => (float) config('cucikarpet.deposit'),
             ],
             notify: true,
         );
 
-        return redirect()->to(url('/').'#tempah')->with('booking', [
-            'number' => $order->number,
-            'carpets' => $order->items->count(),
-            'total' => OrderPricing::rm($order->total),
-            'email' => (bool) ($data['email'] ?? null),
-        ]);
+        if ($order->status !== OrderStatus::Deposit) {
+            return redirect()->route('track.show', $order->tracking_token); // deposit switched off
+        }
+
+        try {
+            return redirect()->away($deposits->startPayment($order));
+        } catch (Throwable $e) {
+            report($e);
+
+            // The booking is saved; the tracking page has a "pay deposit" button to try again.
+            return redirect()->route('track.show', $order->tracking_token)
+                ->withErrors(['pay' => 'Tempahan disimpan, tetapi sistem bayaran tidak dapat dihubungi. Cuba bayar semula di bawah.']);
+        }
     }
 }

@@ -28,6 +28,7 @@ class ViewOrder extends ViewRecord
         return [
             OrderActions::next(),
             OrderActions::markPaid(),
+            OrderActions::markRefunded(),
             Actions\ActionGroup::make([
                 OrderActions::setStatus(),
                 OrderActions::markUnpaid(),

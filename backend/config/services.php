@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // https://docs.securepay.my (v1 Payment Session API)
+    'securepay' => [
+        'uid' => env('SECUREPAY_UID'),
+        'auth_token' => env('SECUREPAY_AUTH_TOKEN'),
+        'checksum_token' => env('SECUREPAY_CHECKSUM_TOKEN'),
+        'sandbox' => (bool) env('SECUREPAY_SANDBOX', true),
+    ],
+
 ];

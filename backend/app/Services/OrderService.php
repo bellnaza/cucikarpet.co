@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DepositStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -22,7 +23,8 @@ class OrderService
     /**
      * @param  Customer|array  $customer  an existing customer, or fields for a new one
      * @param  array  $items  [['carpet_type_id'=>, 'width_ft'=>, 'length_ft'=>], ...]
-     * @param  array  $attributes  pickup_date, pickup_slot, team_id, notes, source
+     * @param  array  $attributes  pickup_date, pickup_slot, team_id, notes, source,
+     *                             deposit (RM to pay online first: the order waits in status Deposit)
      */
     public function create(Customer|array $customer, array $items, array $attributes = [], bool $notify = true, ?User $by = null): Order
     {
@@ -31,12 +33,16 @@ class OrderService
         return DB::transaction(function () use ($customer, $lines, $attributes, $notify, $by) {
             $customer = $customer instanceof Customer ? $customer : Customer::create($customer);
 
-            $scheduled = ! empty($attributes['pickup_date']) && ! empty($attributes['team_id']);
+            $deposit = (float) ($attributes['deposit'] ?? 0);
+            $scheduled = ! $deposit && ! empty($attributes['pickup_date']) && ! empty($attributes['team_id']);
+            $status = $deposit > 0 ? OrderStatus::Deposit : ($scheduled ? OrderStatus::Pickup : OrderStatus::Baru);
 
             $order = Order::create([
                 'number' => $this->numbers->next(),
                 'customer_id' => $customer->id,
-                'status' => $scheduled ? OrderStatus::Pickup : OrderStatus::Baru,
+                'status' => $status,
+                'deposit_amount' => $deposit,
+                'deposit_status' => $deposit > 0 ? DepositStatus::Pending : DepositStatus::None,
                 'payment_status' => PaymentStatus::Unpaid,
                 'pickup_date' => $attributes['pickup_date'] ?? null,
                 'pickup_slot' => $attributes['pickup_slot'] ?? null,
@@ -47,12 +53,17 @@ class OrderService
 
             $this->writeItems($order, $lines);
 
-            $order->histories()->create(['status' => OrderStatus::Baru, 'user_id' => $by?->id]);
+            $order->histories()->create([
+                'status' => $status === OrderStatus::Deposit ? OrderStatus::Deposit : OrderStatus::Baru,
+                'note' => $deposit > 0 ? 'Menunggu deposit '.OrderPricing::rm($deposit) : null,
+                'user_id' => $by?->id,
+            ]);
             if ($scheduled) {
                 $order->histories()->create(['status' => OrderStatus::Pickup, 'user_id' => $by?->id]);
             }
 
-            if ($notify) {
+            // Website bookings are announced once the deposit is paid (DepositService).
+            if ($notify && $status !== OrderStatus::Deposit) {
                 $this->queueEmail($order, 'diterima');
             }
 
@@ -102,6 +113,7 @@ class OrderService
     public function markPaid(Order $order, PaymentMethod $method, ?User $by = null): Order
     {
         return DB::transaction(function () use ($order, $method, $by) {
+            $collected = $order->balanceDue();
             $order->update([
                 'payment_status' => PaymentStatus::Paid,
                 'payment_method' => $method,
@@ -109,7 +121,8 @@ class OrderService
             ]);
             $order->histories()->create([
                 'status' => $order->status,
-                'note' => 'Dibayar '.OrderPricing::rm($order->total).' · '.$method->getLabel(),
+                'note' => 'Dibayar '.OrderPricing::rm($collected).' · '.$method->getLabel()
+                    .($order->depositCredit() > 0 ? ' (+ deposit '.OrderPricing::rm($order->depositCredit()).')' : ''),
                 'user_id' => $by?->id,
             ]);
 
@@ -153,11 +166,11 @@ class OrderService
         });
     }
 
-    /** Queue a customer email. Returns null when the customer has no email address. */
-    public function queueEmail(Order $order, string $template): ?EmailLog
+    /** Queue an order email (to the customer unless $to is given). Returns null when there is no address. */
+    public function queueEmail(Order $order, string $template, ?string $to = null): ?EmailLog
     {
         $order->loadMissing('customer');
-        $to = $order->customer?->email;
+        $to ??= $order->customer?->email;
         if (! $to) {
             return null;
         }

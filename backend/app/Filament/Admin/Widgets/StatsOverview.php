@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Widgets;
 
+use App\Enums\DepositStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Order;
@@ -24,7 +25,9 @@ class StatsOverview extends BaseWidget
         $deliveries = Order::whereDate('delivery_date', $today)->active()->count();
         $workshop = Order::whereIn('status', [OrderStatus::Cucian->value, OrderStatus::Kering->value, OrderStatus::Qc->value, OrderStatus::Sedia->value])
             ->withCount('items')->get();
-        $unpaid = Order::notCancelled()->where('payment_status', PaymentStatus::Unpaid->value);
+        $unpaid = Order::notCancelled()->where('payment_status', PaymentStatus::Unpaid->value)
+            ->get(['id', 'total', 'deposit_amount', 'deposit_status', 'payment_status']);
+        $refunds = Order::where('deposit_status', DepositStatus::RefundDue->value)->count();
         $month = Order::notCancelled()->where('created_at', '>=', $today->copy()->startOfMonth());
 
         // Order value per day for the last 14 days, for the sparkline.
@@ -40,7 +43,8 @@ class StatsOverview extends BaseWidget
             Stat::make('Pickup hari ini', $pickups)->description($today->locale('ms')->translatedFormat('D, j M'))->icon('heroicon-o-arrow-down-tray')->color('info'),
             Stat::make('Delivery hari ini', $deliveries)->description($today->locale('ms')->translatedFormat('D, j M'))->icon('heroicon-o-truck')->color('info'),
             Stat::make('Di bengkel', $workshop->sum('items_count').' karpet')->description($workshop->count().' order')->icon('heroicon-o-sparkles')->color('warning'),
-            Stat::make('Belum bayar', OrderPricing::rm((clone $unpaid)->sum('total')))->description((clone $unpaid)->count().' order')->color('warning'),
+            Stat::make('Belum bayar', OrderPricing::rm($unpaid->sum(fn (Order $o) => $o->balanceDue())))
+                ->description($unpaid->count().' order'.($refunds ? ' · '.$refunds.' deposit perlu dipulangkan' : ''))->color($refunds ? 'danger' : 'warning'),
             Stat::make('Nilai bulan ini', OrderPricing::rm($month->sum('total')))->description('14 hari terakhir')->chart($spark)->color('primary'),
         ];
     }

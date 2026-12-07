@@ -7,6 +7,9 @@ use Filament\Support\Contracts\HasLabel;
 
 enum OrderStatus: string implements HasColor, HasLabel
 {
+    // Website booking held until the RM deposit is paid online. Not part of flow():
+    // admin and drivers never see it as work; it expires if left unpaid.
+    case Deposit = 'deposit';
     case Baru = 'baru';
     case Disahkan = 'disahkan';
     case Pickup = 'pickup';
@@ -22,6 +25,7 @@ enum OrderStatus: string implements HasColor, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
+            self::Deposit => 'Menunggu deposit',
             self::Baru => 'Tempahan baru',
             self::Disahkan => 'Disahkan',
             self::Pickup => 'Pickup dijadual',
@@ -39,7 +43,7 @@ enum OrderStatus: string implements HasColor, HasLabel
     public function getColor(): string
     {
         return match ($this) {
-            self::Baru, self::Disahkan => 'gray',
+            self::Deposit, self::Baru, self::Disahkan => 'gray',
             self::Pickup, self::Diambil, self::Hantar => 'info',
             self::Cucian, self::Kering, self::Qc, self::Sedia => 'warning',
             self::Selesai => 'success',
@@ -73,7 +77,7 @@ enum OrderStatus: string implements HasColor, HasLabel
 
     public function isActive(): bool
     {
-        return ! in_array($this, [self::Selesai, self::Batal], true);
+        return ! in_array($this, [self::Deposit, self::Selesai, self::Batal], true);
     }
 
     public function isInWorkshop(): bool
@@ -85,9 +89,11 @@ enum OrderStatus: string implements HasColor, HasLabel
     public function emailTemplate(): ?string
     {
         return match ($this) {
+            self::Disahkan => 'disahkan',
             self::Pickup => 'pickup',
             self::Hantar => 'hantar',
             self::Selesai => 'selesai',
+            self::Batal => 'batal',
             default => null,
         };
     }

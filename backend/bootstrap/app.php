@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        // SecurePay posts from its own site, without our CSRF token or session cookie.
+        $middleware->validateCsrfTokens(except: ['bayaran/callback', 'bayaran/kembali']);
         // Trusted proxies come from TRUSTED_PROXIES (see AppServiceProvider).
         // Trusting '*' would let anyone fake their IP with X-Forwarded-For.
     })

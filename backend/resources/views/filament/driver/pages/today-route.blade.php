@@ -87,7 +87,7 @@
                         <div class="ck-row">
                             <span class="ck-who">{{ $c->name }}</span>
                             @if ($job['kind'] === 'delivery' && ! $o->isPaid())
-                                <span class="ck-collect">Kutip RM{{ number_format((float) $o->total, 2) }}</span>
+                                <span class="ck-collect">Kutip RM{{ number_format($o->balanceDue(), 2) }}</span>
                             @elseif ($job['kind'] === 'delivery')
                                 <span class="ck-pill" style="color:var(--ck-ok)">Dibayar</span>
                             @else

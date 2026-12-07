@@ -2,10 +2,12 @@
 
 namespace App\Filament\Admin\Resources\OrderResource;
 
+use App\Enums\DepositStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Order;
 use App\Services\OrderPricing;
+use App\Services\DepositService;
 use App\Services\OrderService;
 use Filament\Actions\Action as PageAction;
 use Filament\Forms;
@@ -58,10 +60,10 @@ class OrderActions
     public static function markPaid(string $class = PageAction::class)
     {
         return $class::make('markPaid')
-            ->label(fn (Order $record) => 'Tanda dibayar '.OrderPricing::rm($record->total))
+            ->label(fn (Order $record) => 'Tanda dibayar '.OrderPricing::rm($record->balanceDue()))
             ->icon('heroicon-o-banknotes')
             ->color('success')
-            ->visible(fn (Order $record) => ! $record->isPaid() && $record->status !== OrderStatus::Batal)
+            ->visible(fn (Order $record) => ! $record->isPaid() && ! in_array($record->status, [OrderStatus::Batal, OrderStatus::Deposit], true))
             ->form([
                 Forms\Components\Select::make('payment_method')->label('Kaedah bayaran')->options(PaymentMethod::class)->required(),
             ])
@@ -81,6 +83,23 @@ class OrderActions
             ->visible(fn (Order $record) => $record->isPaid())
             ->requiresConfirmation()
             ->action(fn (Order $record) => app(OrderService::class)->markUnpaid($record, auth()->user()));
+    }
+
+    /** After transferring a cancelled booking's deposit back to the customer. */
+    public static function markRefunded(string $class = PageAction::class)
+    {
+        return $class::make('markRefunded')
+            ->label(fn (Order $record) => 'Deposit '.OrderPricing::rm($record->deposit_amount).' sudah dipulangkan')
+            ->icon('heroicon-o-receipt-refund')
+            ->color('danger')
+            ->visible(fn (Order $record) => $record->deposit_status === DepositStatus::RefundDue)
+            ->modalHeading(fn (Order $record) => 'Pulangkan deposit '.$record->number)
+            ->modalDescription(fn (Order $record) => 'Pindahkan '.OrderPricing::rm($record->deposit_amount).' ke: '.($record->refund_details ?: '(tiada butiran bank: hubungi pelanggan)').'. Pelanggan akan diemel selepas ditanda.')
+            ->modalSubmitActionLabel('Sudah dipindahkan')
+            ->action(function (Order $record) {
+                app(DepositService::class)->markRefunded($record, auth()->user());
+                Notification::make()->title($record->number.': deposit ditanda dipulangkan')->success()->send();
+            });
     }
 
     public static function whatsapp(string $class = PageAction::class)

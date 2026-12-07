@@ -17,6 +17,24 @@ return [
 
     'slots' => ['Pagi (9–12)', 'Petang (2–5)', 'Malam (8–10)'],
 
+    // When each slot starts, for the cancellation deadline.
+    'slot_starts' => ['Pagi (9–12)' => '09:00', 'Petang (2–5)' => '14:00', 'Malam (8–10)' => '20:00'],
+
+    // Website bookings per pickup date + slot (unpaid holds count until they expire).
+    'slot_capacity' => (int) env('CK_SLOT_CAPACITY', 4),
+
+    // Online deposit at booking (RM), paid through SecurePay. 0 = no deposit.
+    'deposit' => (float) env('CK_DEPOSIT', 20),
+
+    // Minutes an unpaid booking holds its slot before it is cancelled.
+    'deposit_hold_minutes' => (int) env('CK_DEPOSIT_HOLD_MINUTES', 60),
+
+    // A cancellation at least this many hours before the pickup slot gets the deposit back.
+    'refund_cutoff_hours' => (int) env('CK_REFUND_CUTOFF_HOURS', 24),
+
+    // New paid bookings and cancellations are emailed here (empty = nobody).
+    'admin_notify_email' => env('CK_ADMIN_NOTIFY_EMAIL', env('ADMIN_EMAIL')),
+
     // Reverse proxy / CDN in front of the app, so request IPs (and the booking
     // throttle) use the visitor's real IP. Empty = none. "cloudflare" = the ranges
     // below (https://www.cloudflare.com/ips/, checked Dec 2026). Or comma-separated IPs/CIDRs.

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Enums\DepositStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Filament\Admin\Resources\OrderResource\OrderActions;
@@ -123,7 +124,7 @@ class OrderResource extends Resource
             $row('Kos cucian', OrderPricing::rm($t['subtotal'])).
             $row('Pickup & hantar', $t['subtotal'] > 0 && ! $t['pickup_fee'] ? 'Percuma' : OrderPricing::rm($t['pickup_fee'])).
             '<div style="font-size:1.75rem;font-weight:600;margin-top:8px;font-variant-numeric:tabular-nums">'.e(OrderPricing::rm($t['total'])).'</div>'.
-            '<div style="font-size:.8rem;opacity:.7;margin-top:4px">Percuma dari RM'.e((float) config('cucikarpet.free_pickup_from')).'. Bayar penuh semasa delivery.</div>'
+            '<div style="font-size:.8rem;opacity:.7;margin-top:4px">Percuma dari RM'.e((float) config('cucikarpet.free_pickup_from')).'. Deposit online ditolak; baki semasa delivery.</div>'
         );
     }
 
@@ -143,6 +144,9 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('delivery_date')->label('Delivery')->date('D, j M')->sortable()->placeholder('—')->toggleable(),
                 Tables\Columns\TextColumn::make('team.name')->label('Team')->placeholder('—'),
                 Tables\Columns\TextColumn::make('payment_status')->label('Bayaran')->badge(),
+                Tables\Columns\TextColumn::make('deposit_status')->label('Deposit')->badge()->toggleable()
+                    ->formatStateUsing(fn (DepositStatus $state, Order $record) => $state === DepositStatus::None ? '—' : $state->getLabel().' '.OrderPricing::rm($record->deposit_amount))
+                    ->color(fn (DepositStatus $state) => $state === DepositStatus::None ? 'gray' : $state->getColor()),
                 Tables\Columns\TextColumn::make('total')->label('Jumlah')->alignEnd()->sortable()
                     ->formatStateUsing(fn ($state) => OrderPricing::rm($state)),
                 Tables\Columns\TextColumn::make('source')->label('Sumber')->badge()->color('gray')->toggleable(isToggledHiddenByDefault: true),
@@ -159,11 +163,13 @@ class OrderResource extends Resource
                 Tables\Filters\SelectFilter::make('status')->label('Status')->options(OrderStatus::options())->multiple(),
                 Tables\Filters\SelectFilter::make('team_id')->label('Team')->relationship('team', 'name'),
                 Tables\Filters\SelectFilter::make('payment_status')->label('Bayaran')->options(PaymentStatus::class),
+                Tables\Filters\SelectFilter::make('deposit_status')->label('Deposit')->options(DepositStatus::class),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
                     OrderActions::next(Tables\Actions\Action::class),
                     OrderActions::markPaid(Tables\Actions\Action::class),
+                    OrderActions::markRefunded(Tables\Actions\Action::class),
                     OrderActions::whatsapp(Tables\Actions\Action::class),
                     Tables\Actions\EditAction::make(),
                 ]),
@@ -223,6 +229,16 @@ class OrderResource extends Resource
                         ->formatStateUsing(fn ($state) => (float) $state > 0 ? OrderPricing::rm($state) : 'Percuma'),
                     Infolists\Components\TextEntry::make('total')->label('Jumlah')->weight('bold')->size('lg')
                         ->formatStateUsing(fn ($state) => OrderPricing::rm($state)),
+                    Infolists\Components\TextEntry::make('deposit_status')->label('Deposit online')->badge()
+                        ->visible(fn (Order $record) => $record->deposit_status !== DepositStatus::None)
+                        ->suffix(fn (Order $record) => ' · '.OrderPricing::rm($record->deposit_amount)),
+                    Infolists\Components\TextEntry::make('balance')->label('Baki dikutip semasa hantar')->weight('bold')
+                        ->state(fn (Order $record) => OrderPricing::rm($record->balanceDue()))
+                        ->visible(fn (Order $record) => $record->depositCredit() > 0 && ! $record->isPaid()),
+                    Infolists\Components\TextEntry::make('refund_details')->label('Bank untuk pemulangan')->copyable()
+                        ->visible(fn (Order $record) => $record->deposit_status === DepositStatus::RefundDue),
+                    Infolists\Components\TextEntry::make('cancel_reason')->label('Sebab batal')
+                        ->visible(fn (Order $record) => filled($record->cancel_reason)),
                 ]),
                 Infolists\Components\Section::make('Jadual')->schema([
                     Infolists\Components\TextEntry::make('pickup_date')->label('Pickup')->date('l, j M Y')->placeholder('Belum ditetapkan')
