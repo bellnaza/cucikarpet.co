@@ -70,7 +70,8 @@ mark.ph{background:var(--ph-bg);color:var(--ph-fg);padding:0 .3em;border-radius:
 .draft .wrap{padding-block:8px}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--brand-deep);color:var(--on-brand)}
 header.top .wrap{display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
-.logo{height:26px;width:auto;display:block}
+.logo{height:38px;width:auto;display:block}
+@media (max-width:640px){.logo{height:32px}}
 nav.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 nav.links a{color:var(--on-brand);text-decoration:none;font-size:.92rem;padding:6px 10px;border-radius:8px;opacity:.88}
 nav.links a:hover{opacity:1;background:rgba(255,255,255,.1)}

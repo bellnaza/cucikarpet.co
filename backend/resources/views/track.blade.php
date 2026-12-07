@@ -46,7 +46,8 @@ a{color:var(--accent)}
 .wrap{max-width:760px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
 header{background:var(--brand-deep);color:var(--on-brand)}
 header .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
-header .logo{height:26px;display:block}
+header .logo{height:38px;width:auto;display:block}
+@media (max-width:640px){header .logo{height:32px}}
 header nav{margin-left:auto;display:flex;gap:8px;align-items:center}
 header nav a{color:var(--on-brand);text-decoration:none;font-size:.9rem;opacity:.9}
 .seg{display:inline-flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px}
