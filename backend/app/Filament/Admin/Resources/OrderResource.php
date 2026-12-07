@@ -206,7 +206,7 @@ class OrderResource extends Resource
                     Infolists\Components\TextEntry::make('customer.email')->label('Emel')->placeholder('Tiada (emel tidak dihantar)'),
                     Infolists\Components\TextEntry::make('customer.area')->label('Kawasan')->placeholder('—'),
                     Infolists\Components\TextEntry::make('customer.address')->label('Alamat')->columnSpanFull()
-                        ->url(fn (Order $record) => 'https://www.google.com/maps/search/?api=1&query='.urlencode((string) $record->customer->address), true),
+                        ->url(fn (Order $record) => 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($record->customer->mapQuery()), true),
                     Infolists\Components\TextEntry::make('notes')->label('Nota')->columnSpanFull()->placeholder('—'),
                 ]),
                 Infolists\Components\Section::make('Sejarah')->collapsible()->schema([

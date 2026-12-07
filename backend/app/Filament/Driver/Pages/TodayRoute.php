@@ -96,7 +96,7 @@ class TodayRoute extends Page
     /** One Google Maps link with every remaining stop, in order (Maps allows up to 9 waypoints). */
     public function routeUrl(Collection $jobs): ?string
     {
-        $addresses = $jobs->reject(fn ($j) => $j['done'])->map(fn ($j) => $j['order']->customer->address)->filter()->values();
+        $addresses = $jobs->reject(fn ($j) => $j['done'])->map(fn ($j) => $j['order']->customer->mapQuery())->filter()->values();
         if ($addresses->isEmpty()) {
             return null;
         }

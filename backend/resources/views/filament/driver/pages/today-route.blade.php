@@ -76,6 +76,7 @@
                     $o = $job['order'];
                     $c = $o->customer;
                     $addr = (string) $c->address;
+                    $nav = rawurlencode($c->mapQuery());
                 @endphp
                 <li class="ck-stop ck-{{ $job['kind'] }} {{ $job['done'] ? 'ck-done' : '' }}" wire:key="stop-{{ $job['kind'] }}-{{ $o->id }}">
                     <span class="ck-dot">{{ $job['done'] ? '✓' : $i + 1 }}</span>
@@ -99,8 +100,8 @@
                             <div class="ck-note">{{ $o->notes }}</div>
                         @endif
                         <div class="ck-navs">
-                            <a class="ck-btn" href="https://waze.com/ul?q={{ rawurlencode($addr) }}&navigate=yes" target="_blank" rel="noopener">Waze</a>
-                            <a class="ck-btn" href="https://www.google.com/maps/dir/?api=1&destination={{ rawurlencode($addr) }}" target="_blank" rel="noopener">Google Maps</a>
+                            <a class="ck-btn" href="https://waze.com/ul?q={{ $nav }}&navigate=yes" target="_blank" rel="noopener">Waze</a>
+                            <a class="ck-btn" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination={{ $nav }}" target="_blank" rel="noopener">Google Maps</a>
                             <a class="ck-btn" href="https://wa.me/{{ $c->whatsappNumber() }}" target="_blank" rel="noopener">WhatsApp</a>
                             @unless ($job['done'])
                                 <button type="button" class="ck-btn" wire:click="move({{ $i }}, -1)" @disabled($i === 0) aria-label="Naikkan hentian">↑</button>
