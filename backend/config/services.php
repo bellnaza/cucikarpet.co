@@ -35,6 +35,15 @@ return [
         ],
     ],
 
+    // Instagram Graph API, publishing to our own professional account. Use a token that does
+    // not expire: a System User token from Meta Business Settings, with instagram_basic and
+    // instagram_content_publish. https://developers.facebook.com/docs/instagram-platform/content-publishing
+    'instagram' => [
+        'user_id' => env('INSTAGRAM_USER_ID'),          // the IG professional account id (not the @handle)
+        'access_token' => env('INSTAGRAM_ACCESS_TOKEN'),
+        'graph_version' => env('INSTAGRAM_GRAPH_VERSION', 'v23.0'),
+    ],
+
     // https://docs.securepay.my (v1 Payment Session API)
     'securepay' => [
         'uid' => env('SECUREPAY_UID'),

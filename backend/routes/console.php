@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\DepositService;
+use App\Services\SocialPublisher;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -21,3 +22,12 @@ Artisan::command('deposits:expire', function (DepositService $deposits) {
 })->purpose('Cancel website bookings whose deposit was not paid in time');
 
 Schedule::command('deposits:expire')->everyFiveMinutes()->withoutOverlapping();
+
+// Instagram posts scheduled in Admin > Instagram: send the ones that are due, and publish
+// the ones Instagram has finished processing. One step per post per run; never waits.
+Artisan::command('social:publish', function (SocialPublisher $publisher) {
+    $n = $publisher->tick();
+    $this->info("{$n['sent']} sedang diproses, {$n['published']} diterbitkan, {$n['failed']} gagal");
+})->purpose('Publish scheduled Instagram posts');
+
+Schedule::command('social:publish')->everyMinute()->withoutOverlapping();
