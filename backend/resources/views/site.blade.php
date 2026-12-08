@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* motion on? (set before first paint so nothing flashes) */try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&"IntersectionObserver" in window)document.documentElement.classList.add("anim")}catch(e){}</script>
 <meta name="description" content="Cuci karpet gulung & portable di Kuala Lumpur & Selangor. Kami ambil, cuci & hantar balik. Dari RM2 sekaki persegi. Tempah online, deposit RM20.">
 @include('partials.meta')
 @include('partials.gtm', ['part' => 'head'])
@@ -276,6 +277,56 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
 .pd-actions .btn{justify-content:center;width:100%;padding:14px 20px}
 .pd-actions .btn[disabled]{opacity:.7;cursor:wait}
 @media (max-width:520px){.paydlg{margin:auto auto 0;width:100vw;max-width:100vw;border-radius:20px 20px 0 0;max-height:92dvh}}
+
+/* ---------- hero motion (only when <html class="anim">: motion allowed + JS on) ---------- */
+.hero{position:relative;isolation:isolate}
+.hero > .wrap{position:relative;z-index:1}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(520px circle at var(--mx,72%) var(--my,38%),rgba(191,228,255,.20),transparent 62%),
+             radial-gradient(900px 500px at 110% 120%,rgba(6,30,92,.55),transparent 60%)}
+.bubbles{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;transform:translate3d(0,var(--sy,0px),0)}
+.bubbles .b{position:absolute;bottom:-60px;animation:ck-float var(--t,16s) linear var(--w,0s) infinite}
+.bubbles .bi{display:block;width:var(--z,20px);height:var(--z,20px);border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.75),rgba(191,228,255,.16) 45%,rgba(255,255,255,.04) 70%);
+  border:1px solid rgba(255,255,255,.28);box-shadow:inset -2px -3px 6px rgba(255,255,255,.12);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes ck-float{0%{transform:translate3d(0,0,0);opacity:0}8%{opacity:.9}50%{transform:translate3d(var(--x,20px),-55vh,0)}92%{opacity:.8}100%{transform:translate3d(0,-115vh,0);opacity:0}}
+.rugwrap{will-change:transform}
+.rugfig{transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  filter:drop-shadow(0 16px 22px rgba(3,14,45,.35))}
+.rf-dirt,.rf-sheen{opacity:0}
+.rf-spark path{opacity:0;transform-box:fill-box;transform-origin:center}
+header.top{transition:box-shadow .3s}
+header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
+
+.anim .hero .rv{animation:ck-rise .8s cubic-bezier(.2,.8,.2,1) calc(var(--d,0) * 90ms + 80ms) both}
+@keyframes ck-rise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.anim .hero .htxt{opacity:calc(1 - var(--hp,0) * 1.15);transform:translate3d(0,calc(var(--hp,0) * 46px),0)}
+.anim .rugwrap{transform:translate3d(0,calc(var(--hp,0) * -28px),0) scale(calc(1 - var(--hp,0) * .1))}
+/* 1. measuring lines draw in */
+.anim .rf-dims path{stroke-dasharray:1;stroke-dashoffset:1;animation:ck-draw .7s ease-out .25s forwards}
+.anim .rf-labels{animation:ck-fade .5s ease-out .75s both}
+@keyframes ck-draw{to{stroke-dashoffset:0}}
+@keyframes ck-fade{from{opacity:0}to{opacity:1}}
+/* 2. the rug unrolls: the roll travels right while the rug appears behind it */
+.anim .rf-rug{animation:ck-unroll 1.25s cubic-bezier(.65,0,.3,1) .35s both}
+.anim .rf-roll{animation:ck-roll 1.25s cubic-bezier(.65,0,.3,1) .35s both}
+@keyframes ck-unroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ck-roll{from{transform:translateX(-286px)}to{transform:none}}
+/* 3. a clean sweep washes the dirt away, then sparkles */
+.anim .rf-dirt{opacity:1;animation:ck-wash .7s ease-in 1.75s forwards}
+@keyframes ck-wash{to{opacity:0}}
+.anim .rf-sheen{animation:ck-sweep 1s cubic-bezier(.4,0,.2,1) 1.6s both}
+@keyframes ck-sweep{0%{opacity:0;transform:rotate(12deg) translateX(0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:rotate(12deg) translateX(420px)}}
+.anim .rf-spark path{animation:ck-pop .6s cubic-bezier(.3,1.6,.5,1) calc(2.3s + var(--k) * .15s) both,ck-twinkle 3.2s ease-in-out calc(3.2s + var(--k) * .7s) infinite}
+@keyframes ck-pop{from{opacity:0;transform:scale(0) rotate(-45deg)}to{opacity:1;transform:none}}
+@keyframes ck-twinkle{0%,100%{opacity:1;transform:none}50%{opacity:.35;transform:scale(.6) rotate(20deg)}}
+/* 4. the price tag drops in */
+.anim .rf-tag{animation:ck-tag .8s cubic-bezier(.3,1.4,.5,1) 1.55s both;transform-box:fill-box;transform-origin:20% 0}
+@keyframes ck-tag{from{opacity:0;transform:translateY(-26px) rotate(-14deg)}to{opacity:1;transform:none}}
+/* sections rise in as they scroll into view */
+.anim .rvs{opacity:0;transform:translate3d(0,26px,0);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0) * 80ms)}
+.anim .rvs.in{opacity:1;transform:none}
+.hero .ctas .btn{transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .15s}
 </style>
 
 </head>
@@ -297,58 +348,87 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
 </div></header>
 
 <main id="view-site">
-  <section class="hero"><div class="wrap">
-    <div>
-      <div class="eyebrow"><span class="ms">Cuci karpet gulung &amp; portable</span><span class="en">Rug &amp; portable carpet cleaning</span></div>
-      <h1><span class="ms">Karpet kotor? Kami <em>ambil, cuci</em> &amp; hantar balik.</span><span class="en">Dirty rug? We <em>pick it up, clean it</em> and bring it back.</span></h1>
-      <p class="sub"><span class="ms">Harga ikut keluasan, dari RM2 sekaki persegi. Kira anggaran dalam beberapa saat, kemudian tempah &amp; pilih slot pickup terus di sini.</span><span class="en">Priced by area, from RM2 per square foot. Get an estimate in seconds, then book a pickup slot right here.</span></p>
-      <div class="ctas">
+  <section class="hero" id="hero">
+    <div class="bubbles" aria-hidden="true"></div>
+    <div class="wrap">
+    <div class="htxt">
+      <div class="eyebrow rv" style="--d:0"><span class="ms">Cuci karpet gulung &amp; portable</span><span class="en">Rug &amp; portable carpet cleaning</span></div>
+      <h1 class="rv" style="--d:1"><span class="ms">Karpet kotor? Kami <em>ambil, cuci</em> &amp; hantar balik.</span><span class="en">Dirty rug? We <em>pick it up, clean it</em> and bring it back.</span></h1>
+      <p class="sub rv" style="--d:2"><span class="ms">Harga ikut keluasan, dari RM2 sekaki persegi. Kira anggaran dalam beberapa saat, kemudian tempah &amp; pilih slot pickup terus di sini.</span><span class="en">Priced by area, from RM2 per square foot. Get an estimate in seconds, then book a pickup slot right here.</span></p>
+      <div class="ctas rv" style="--d:3">
         <a class="btn btn-go" href="#tempah"><span class="ms">Tempah sekarang</span><span class="en">Book now</span></a>
         <a class="btn btn-light" href="#kira"><span class="ms">Kira harga</span><span class="en">Get an estimate</span></a>
       </div>
-      <div class="facts">
+      <div class="facts rv" style="--d:4">
         <div><b class="tnum">RM2–5</b><span><span class="ms">sekaki persegi</span><span class="en">per sq ft</span></span></div>
         <div><b>4</b><span><span class="ms">jenis karpet</span><span class="en">carpet types</span></span></div>
         <div><b class="tnum">5–7</b><span><span class="ms">hari bekerja</span><span class="en">working days</span></span></div>
       </div>
     </div>
+    <div class="rugwrap">
     <svg class="rugfig" viewBox="0 0 440 320" role="img" aria-label="Karpet 6 × 9 kaki = 54 sqft">
+      <defs>
+        <linearGradient id="rf-sheen-g" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="rf-rugclip"><rect x="44" y="54" width="290" height="208" rx="4"/></clipPath>
+      </defs>
       <!-- dimension lines -->
-      <g stroke="var(--sky)" stroke-width="1.5" fill="none">
-        <path d="M44 30 H330"/><path d="M44 24 V36"/><path d="M330 24 V36"/>
-        <path d="M18 54 V262"/><path d="M12 54 H24"/><path d="M12 262 H24"/>
+      <g class="rf-dims" stroke="var(--sky)" stroke-width="1.5" fill="none">
+        <path pathLength="1" d="M44 30 H330"/><path pathLength="1" d="M44 24 V36"/><path pathLength="1" d="M330 24 V36"/>
+        <path pathLength="1" d="M18 54 V262"/><path pathLength="1" d="M12 54 H24"/><path pathLength="1" d="M12 262 H24"/>
       </g>
-      <g fill="var(--sky)" font-family="Lexend, sans-serif" font-size="13" font-weight="500">
+      <g class="rf-labels" fill="var(--sky)" font-family="Lexend, sans-serif" font-size="13" font-weight="500">
         <text x="187" y="22" text-anchor="middle">9 kaki</text>
         <text x="10" y="162" text-anchor="middle" transform="rotate(-90 10 162)">6 kaki</text>
       </g>
-      <!-- fringe -->
-      <g stroke="var(--rug)" stroke-width="2" stroke-linecap="round">
-        <path d="M44 62 h-10 M44 78 h-10 M44 94 h-10 M44 110 h-10 M44 126 h-10 M44 142 h-10 M44 158 h-10 M44 174 h-10 M44 190 h-10 M44 206 h-10 M44 222 h-10 M44 238 h-10 M44 254 h-10"/>
+      <g class="rf-rug">
+        <!-- fringe -->
+        <g stroke="var(--rug)" stroke-width="2" stroke-linecap="round">
+          <path d="M44 62 h-10 M44 78 h-10 M44 94 h-10 M44 110 h-10 M44 126 h-10 M44 142 h-10 M44 158 h-10 M44 174 h-10 M44 190 h-10 M44 206 h-10 M44 222 h-10 M44 238 h-10 M44 254 h-10"/>
+        </g>
+        <!-- rug body -->
+        <rect x="44" y="54" width="290" height="208" rx="4" fill="var(--rug)"/>
+        <rect x="58" y="68" width="262" height="180" rx="2" fill="none" stroke="var(--rug-line)" stroke-width="2"/>
+        <rect x="68" y="78" width="242" height="160" rx="2" fill="none" stroke="var(--rug-line)" stroke-width="1" stroke-dasharray="4 5"/>
+        <path d="M189 104 L245 158 L189 212 L133 158 Z" fill="var(--rug-line)"/>
+        <path d="M189 126 L223 158 L189 190 L155 158 Z" fill="var(--rug)"/>
+        <circle cx="189" cy="158" r="8" fill="var(--rug-line)"/>
+        <!-- dirt, washed away by the entry animation -->
+        <g class="rf-dirt" fill="#8A6A3C">
+          <circle cx="96" cy="100" r="9" opacity=".28"/><circle cx="112" cy="112" r="4" opacity=".3"/>
+          <circle cx="262" cy="92" r="7" opacity=".25"/><circle cx="292" cy="206" r="10" opacity=".22"/>
+          <circle cx="140" cy="222" r="6" opacity=".3"/><circle cx="232" cy="176" r="5" opacity=".26"/>
+          <ellipse cx="300" cy="130" rx="12" ry="6" opacity=".18"/><ellipse cx="88" cy="190" rx="9" ry="5" opacity=".22"/>
+        </g>
       </g>
-      <!-- rug body -->
-      <rect x="44" y="54" width="290" height="208" rx="4" fill="var(--rug)"/>
-      <rect x="58" y="68" width="262" height="180" rx="2" fill="none" stroke="var(--rug-line)" stroke-width="2"/>
-      <rect x="68" y="78" width="242" height="160" rx="2" fill="none" stroke="var(--rug-line)" stroke-width="1" stroke-dasharray="4 5"/>
-      <path d="M189 104 L245 158 L189 212 L133 158 Z" fill="var(--rug-line)"/>
-      <path d="M189 126 L223 158 L189 190 L155 158 Z" fill="var(--rug)"/>
-      <circle cx="189" cy="158" r="8" fill="var(--rug-line)"/>
-      <!-- roll -->
-      <rect x="326" y="46" width="44" height="224" rx="22" fill="var(--sky)"/>
-      <rect x="326" y="46" width="44" height="224" rx="22" fill="none" stroke="var(--rug-line)" stroke-width="1.5" opacity=".35"/>
-      <ellipse cx="348" cy="258" rx="22" ry="10" fill="var(--rug)" stroke="var(--rug-line)" stroke-width="1.5"/>
-      <path d="M348 258 m-14 0 a14 6 0 1 0 28 0 a10 4.5 0 1 0 -20 0 a6 3 0 1 0 12 0" fill="none" stroke="var(--rug-line)" stroke-width="1.2"/>
+      <g clip-path="url(#rf-rugclip)"><rect class="rf-sheen" x="-56" y="40" width="100" height="240" fill="url(#rf-sheen-g)" transform="rotate(12 0 160)"/></g>
+      <g class="rf-roll">
+        <!-- roll -->
+        <rect x="326" y="46" width="44" height="224" rx="22" fill="var(--sky)"/>
+        <rect x="326" y="46" width="44" height="224" rx="22" fill="none" stroke="var(--rug-line)" stroke-width="1.5" opacity=".35"/>
+        <ellipse cx="348" cy="258" rx="22" ry="10" fill="var(--rug)" stroke="var(--rug-line)" stroke-width="1.5"/>
+        <path d="M348 258 m-14 0 a14 6 0 1 0 28 0 a10 4.5 0 1 0 -20 0 a6 3 0 1 0 12 0" fill="none" stroke="var(--rug-line)" stroke-width="1.2"/>
+      </g>
+      <g class="rf-spark" fill="#fff">
+        <path style="--k:0" d="M112 84 l2.5 7.5 7.5 2.5 -7.5 2.5 -2.5 7.5 -2.5 -7.5 -7.5 -2.5 7.5 -2.5z"/>
+        <path style="--k:1" d="M286 112 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/>
+        <path style="--k:2" d="M236 222 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/>
+      </g>
+      <g class="rf-tag">
       <!-- care tag -->
-      <path d="M370 120 C 392 120, 392 150, 384 168" stroke="var(--sky)" stroke-width="1.5" fill="none"/>
-      <g transform="translate(356 168) rotate(6)">
-        <rect width="78" height="96" rx="8" fill="var(--on-brand)"/>
-        <circle cx="39" cy="12" r="4" fill="var(--brand)"/>
-        <text x="39" y="40" text-anchor="middle" font-family="Lexend, sans-serif" font-size="20" font-weight="600" fill="var(--brand)">54</text>
-        <text x="39" y="55" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" fill="var(--brand)">sqft</text>
-        <line x1="12" y1="64" x2="66" y2="64" stroke="var(--brand)" stroke-dasharray="3 3" opacity=".5"/>
-        <text x="39" y="82" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="var(--brand)">RM172.80</text>
+        <path d="M370 120 C 392 120, 392 150, 384 168" stroke="var(--sky)" stroke-width="1.5" fill="none"/>
+        <g transform="translate(356 168) rotate(6)">
+          <rect width="78" height="96" rx="8" fill="var(--on-brand)"/>
+          <circle cx="39" cy="12" r="4" fill="var(--brand)"/>
+          <text x="39" y="40" text-anchor="middle" font-family="Lexend, sans-serif" font-size="20" font-weight="600" fill="var(--brand)">54</text>
+          <text x="39" y="55" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" fill="var(--brand)">sqft</text>
+          <line x1="12" y1="64" x2="66" y2="64" stroke="var(--brand)" stroke-dasharray="3 3" opacity=".5"/>
+          <text x="39" y="82" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="var(--brand)">RM172.80</text>
+        </g>
       </g>
     </svg>
+    </div>
   </div></section>
 
   <section class="blk" id="harga"><div class="wrap">
@@ -684,6 +764,98 @@ td code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.84rem;colo
   }
   window.addEventListener("hashchange",route);
   setLang(lang); route();
+})();
+</script>
+
+<script>
+/* Hero motion: counters, pointer tilt / spotlight / bubbles / magnetic buttons, scroll parallax and reveals.
+   Everything is skipped when the visitor asked for reduced motion (no "anim" class). */
+(function(){
+  var root=document.documentElement, hero=document.getElementById("hero"), header=document.querySelector("header.top");
+  if(!hero) return;
+  var motion=root.classList.contains("anim");
+  var fine=window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // header shadow once the page moves (works with or without motion)
+  function onHeader(){ header && header.classList.toggle("scrolled", window.scrollY>8); }
+  window.addEventListener("scroll", onHeader, {passive:true}); onHeader();
+  if(!motion) return;
+
+  // counters in the facts row: every number counts up from 0
+  // (skipped in a background tab, so the real figures never get stuck at 0)
+  if(!document.hidden) hero.querySelectorAll(".facts b").forEach(function(b){
+    var txt=b.textContent, nums=txt.match(/\d+/g); if(!nums) return;
+    var t0=null, dur=1100, delay=650;
+    function frame(ts){
+      if(t0===null) t0=ts; var p=Math.min(1,Math.max(0,(ts-t0-delay)/dur)), e=1-Math.pow(1-p,3), i=0;
+      b.textContent=txt.replace(/\d+/g,function(n){ return Math.round(+nums[i++]*e); });
+      if(p<1) requestAnimationFrame(frame); else b.textContent=txt;
+    }
+    requestAnimationFrame(frame);
+  });
+
+  // soap bubbles (fewer on small screens)
+  var layer=hero.querySelector(".bubbles"), n=window.innerWidth<700?7:14, bubbles=[];
+  for(var k=0;k<n;k++){
+    var b=document.createElement("span"), bi=document.createElement("span"), z=8+Math.random()*34;
+    b.className="b"; bi.className="bi";
+    b.style.cssText="left:"+(Math.random()*100)+"%;--z:"+z.toFixed(0)+"px;--t:"+(12+Math.random()*14).toFixed(1)+"s;--w:-"+(Math.random()*20).toFixed(1)+"s;--x:"+(Math.random()*60-30).toFixed(0)+"px";
+    b.appendChild(bi); layer.appendChild(b); bubbles.push(bi);
+  }
+
+  // scroll: fade/lift the hero text, shrink the rug a touch, bubbles drift slower than the page
+  var ticking=false;
+  function onScroll(){
+    if(ticking) return; ticking=true;
+    requestAnimationFrame(function(){
+      ticking=false;
+      var h=hero.offsetHeight, y=window.scrollY; if(y>h+200) return;
+      var p=Math.min(1,Math.max(0,y/h));
+      hero.style.setProperty("--hp",p.toFixed(3));
+      hero.style.setProperty("--sy",(y*0.35).toFixed(1)+"px");
+    });
+  }
+  window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
+
+  // pointer (desktop): spotlight, rug tilt, bubbles move away, buttons pull towards the cursor
+  if(fine){
+    var rug=hero.querySelector(".rugfig"), btns=[].slice.call(hero.querySelectorAll(".ctas .btn")), mx=0, my=0, pending=false;
+    function apply(){
+      pending=false;
+      var r=hero.getBoundingClientRect();
+      hero.style.setProperty("--mx",(mx-r.left)+"px"); hero.style.setProperty("--my",(my-r.top)+"px");
+      if(rug){
+        var g=rug.getBoundingClientRect(), dx=(mx-(g.left+g.width/2))/(g.width/2), dy=(my-(g.top+g.height/2))/(g.height/2);
+        dx=Math.max(-1,Math.min(1,dx)); dy=Math.max(-1,Math.min(1,dy));
+        rug.style.setProperty("--ry",(dx*9).toFixed(2)+"deg"); rug.style.setProperty("--rx",(-dy*7).toFixed(2)+"deg");
+      }
+      bubbles.forEach(function(bi){
+        var q=bi.getBoundingClientRect(), cx=q.left+q.width/2, cy=q.top+q.height/2, ddx=cx-mx, ddy=cy-my, d=Math.sqrt(ddx*ddx+ddy*ddy)||1;
+        var push=d<140?(140-d)/140*38:0;
+        bi.style.transform=push?"translate3d("+(ddx/d*push).toFixed(1)+"px,"+(ddy/d*push).toFixed(1)+"px,0)":"";
+      });
+      btns.forEach(function(btn){
+        var q=btn.getBoundingClientRect(), cx=q.left+q.width/2, cy=q.top+q.height/2, ddx=mx-cx, ddy=my-cy;
+        var near=Math.abs(ddx)<q.width/2+40 && Math.abs(ddy)<q.height/2+40;
+        btn.style.transform=near?"translate3d("+(ddx*.22).toFixed(1)+"px,"+(ddy*.32).toFixed(1)+"px,0)":"";
+      });
+    }
+    hero.addEventListener("mousemove",function(e){ mx=e.clientX; my=e.clientY; if(!pending){ pending=true; requestAnimationFrame(apply); } });
+    hero.addEventListener("mouseleave",function(){
+      if(rug){ rug.style.setProperty("--rx","0deg"); rug.style.setProperty("--ry","0deg"); }
+      bubbles.forEach(function(bi){ bi.style.transform=""; }); btns.forEach(function(btn){ btn.style.transform=""; });
+    });
+  }
+
+  // sections rise in when they scroll into view (the payment dialog is left alone)
+  var items=[];
+  document.querySelectorAll("section.blk > .wrap, section.cta > .wrap").forEach(function(w){
+    [].forEach.call(w.children,function(el,i){ if(el.tagName==="DIALOG") return; el.classList.add("rvs"); el.style.setProperty("--i",Math.min(i,4)); items.push(el); });
+  });
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+  },{rootMargin:"0px 0px -8% 0px",threshold:.08});
+  items.forEach(function(el){ io.observe(el); });
 })();
 </script>
 
