@@ -93,6 +93,7 @@ Every `{{...}}` must come from a real job. Do not post until they are filled.
 Reply to the comment in public ("Dah DM 👍") so others see that it works, then DM:
 
 > Hai! Terima kasih komen. Boleh bagi saiz karpet (lebar × panjang, dalam kaki) dan jenisnya? Kalau tak pasti jenis, hantar gambar pun boleh. Kami kirakan harga terus.
+> Tempah online dengan deposit 40% daripada anggaran (contoh: karpet RM172.80, deposit RM69.12). Baki bayar masa kami hantar.
 > Nak tempah terus: cucikarpet.co · WhatsApp: cucikarpet.co/whatsapp
 
 ## Honest notes

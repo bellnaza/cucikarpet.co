@@ -132,14 +132,15 @@ const harga = [
    <div style="margin-top:90px">
      <div class="eq">54 sqft × RM3.20 =</div>
      <div class="big" style="font-size:190px;margin-top:20px"><em>RM172.80</em></div></div>
-   <p class="body" style="margin-top:70px">Team kami ukur semula masa pickup dan <b>sahkan harga akhir</b> sebelum cuci.</p>`,
+   <p class="body" style="margin-top:56px">Deposit 40% masa tempah: <b>RM69.12.</b> Baki RM103.68 bayar masa kami hantar.</p>
+   <p class="body">Team kami ukur semula masa pickup dan <b>sahkan harga akhir</b> sebelum cuci.</p>`,
   `<div class="kick">Bonus</div>
    <h2>Pickup &amp; hantar <em>percuma</em> dari RM150.</h2>
    <p class="body">Bawah RM150, caj RM15 sahaja.</p>
    <ul class="ticks">
      <li>Kami datang ambil di rumah</li>
      <li>Siap dalam 5–7 hari bekerja</li>
-     <li>Baki bayar masa kami hantar balik</li></ul>`,
+     <li>Deposit 40% online, baki masa hantar</li></ul>`,
   `<div class="kick">Ringkasnya</div>
    <h2>Ukur. Darab.<br>Darab lagi.<br><em>Tak payah agak.</em></h2>
    <p class="body" style="margin-top:60px">Malas nak kira? <b>Komen HARGA</b> dengan saiz dan jenis karpet anda. Kami kirakan.</p>
@@ -159,7 +160,7 @@ const proses = [
    <h2>Tempah online.</h2>
    <p class="body">Pilih slot pickup yang sesuai:</p>
    <div class="slots"><div>Pagi<small>9–12</small></div><div>Petang<small>2–5</small></div><div>Malam<small>8–10</small></div></div>
-   <p class="body">Deposit <b>40% melalui FPX</b> untuk kunci slot. Batal 24 jam sebelum pickup, deposit dipulangkan.</p>`,
+   <p class="body">Deposit <b>40% melalui FPX</b> untuk kunci slot. Karpet RM172.80? Deposit RM69.12. Batal 24 jam sebelum pickup, deposit dipulangkan.</p>`,
   `<div class="step">02</div>
    <h2>Kami datang ambil.</h2>
    <p class="body">Team kami ukur karpet anda dan pasang tag. Setiap karpet ada label sendiri, supaya tak tertukar.</p>
@@ -172,7 +173,7 @@ const proses = [
      <li>Siap dalam 5–7 hari bekerja. Shaggy tebal mungkin lebih lama</li></ul>`,
   `<div class="step">04</div>
    <h2>Hantar balik ke pintu.</h2>
-   <p class="body">Baki dibayar masa kami hantar. Pilih cara anda:</p>
+   <p class="body">Baki 60% dibayar masa kami hantar. Pilih cara anda:</p>
    <div class="slots"><div>Tunai</div><div>DuitNow QR</div><div>Pindahan bank</div></div>
    <p class="body">Pickup &amp; hantar <b>percuma dari RM150.</b></p>`,
   `<div class="kick">Ringkasnya</div>
