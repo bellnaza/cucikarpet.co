@@ -51,7 +51,11 @@ Artisan::command('social:check', function (Instagram $ig) {
         $this->info("✓ Akaun: @{$a['username']}".(isset($a['followers_count']) ? " · {$a['followers_count']} pengikut" : '').(isset($a['media_count']) ? " · {$a['media_count']} post" : ''));
     } catch (InstagramException $e) {
         $this->error('✗ '.$e->getMessage());
-        $this->line($e->metaCode === 190 ? '  Token salah atau tamat tempoh: jana semula di Business Settings.' : '  Semak INSTAGRAM_USER_ID: ia nombor akaun IG, bukan @handle.');
+        $this->line(match (true) {
+            $e->metaCode === 190 => '  Token salah atau tamat tempoh: jana semula di Business Settings.',
+            $e->httpStatus === 0 => '  Server tak dapat sampai ke graph.facebook.com. Cuba lagi sebentar.',
+            default => '  Semak INSTAGRAM_USER_ID: nombor akaun Instagram (biasanya bermula 1784), bukan @handle atau ID Page.',
+        });
 
         return 1;
     }

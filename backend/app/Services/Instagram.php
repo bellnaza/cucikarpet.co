@@ -32,10 +32,24 @@ class Instagram
         return (string) config('services.instagram.user_id');
     }
 
-    /** Read-only: the connected account, e.g. ['username' => 'cucikarpet.co', 'media_count' => 3]. */
+    /**
+     * Read-only: the connected account, e.g. ['username' => 'cucikarpet.co', 'media_count' => 3].
+     * Only `username` is required. Which other fields exist depends on how the account is
+     * connected (through a Facebook Page or Meta's unified login), so each is asked for on its own
+     * and quietly left out when Meta says it does not exist (#100).
+     */
     public function account(): array
     {
-        return $this->call('account', fn (PendingRequest $c) => $c->get($this->user(), ['fields' => 'username,name,followers_count,media_count']));
+        $a = $this->call('account', fn (PendingRequest $c) => $c->get($this->user(), ['fields' => 'id,username']));
+        foreach (['followers_count', 'media_count'] as $field) {
+            try {
+                $a += $this->call($field, fn (PendingRequest $c) => $c->get($this->user(), ['fields' => $field]));
+            } catch (InstagramException) {
+                // not available on this kind of connection; not needed to publish
+            }
+        }
+
+        return $a;
     }
 
     /** Read-only: posts published through the API in the last 24 hours, and the cap. */

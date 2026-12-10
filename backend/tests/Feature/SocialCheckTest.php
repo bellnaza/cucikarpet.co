@@ -50,6 +50,29 @@ class SocialCheckTest extends CkTestCase
         $this->artisan('social:check')->expectsOutputToContain('Kebenaran kurang: instagram_content_publish');
     }
 
+    public function test_a_unified_login_account_without_follower_counts_still_passes(): void
+    {
+        // What the live server saw: Meta's unified login has no followers_count on the account.
+        Http::fake([
+            self::API.'1784/content_publishing_limit*' => Http::response(['data' => [['quota_usage' => 0, 'config' => ['quota_total' => 100]]]]),
+            self::API.'me/permissions' => Http::response(['data' => [
+                ['permission' => 'instagram_basic', 'status' => 'granted'],
+                ['permission' => 'instagram_content_publish', 'status' => 'granted'],
+            ]]),
+            self::API.'1784*' => fn (Request $r) => match ($r['fields']) {
+                'id,username' => Http::response(['id' => '1784', 'username' => 'cucikarpet.co']),
+                'media_count' => Http::response(['media_count' => 5]),
+                default => Http::response(['error' => ['message' => '(#100) Tried accessing nonexisting field (followers_count)', 'code' => 100]], 400),
+            },
+        ]);
+
+        $this->artisan('social:check')
+            ->expectsOutputToContain('@cucikarpet.co · 5 post')
+            ->doesntExpectOutputToContain('pengikut')
+            ->expectsOutputToContain('0 / 100 dalam 24 jam')
+            ->assertExitCode(0);
+    }
+
     public function test_an_expired_token_says_what_to_do(): void
     {
         Http::fake([self::API.'*' => Http::response(['error' => ['message' => 'Error validating access token', 'code' => 190]], 400)]);
