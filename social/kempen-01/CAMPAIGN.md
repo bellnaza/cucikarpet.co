@@ -77,6 +77,12 @@ Faceless voiceover, shot vertically, text kept inside the safe zone (y 230–144
 
 Every `{{...}}` must come from a real job. Do not post until they are filled.
 
+Before filming:
+- **Ask the customer** if you may film their rug, and their home if it shows. Keep house numbers, faces and family photos out of frame.
+- **Take the numbers from the order** in the admin panel: size and type from the carpets, `{{harga}}` from the total after measuring, `{{N}}` = days from pickup to delivery.
+- **Only say "hampir dibuang" if the customer actually said they nearly threw it away.** If not, open with "Sebelum dan selepas. RM{{harga}}." and make a new cover (the current one says "Hampir dibuang").
+- **Film 0:00 and 0:12 from the same spot and angle**, so the reveal is a fair before-and-after. Same light if you can; no filters on the "after" only.
+
 | Time | Voiceover | On screen | Shot |
 |---|---|---|---|
 | 0:00 | Karpet ni hampir dibuang. Kosnya RM{{harga}}. | Hampir dibuang. RM{{harga}} | Dirty rug at pickup |
