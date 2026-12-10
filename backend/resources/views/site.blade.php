@@ -5,7 +5,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* motion on? (set before first paint so nothing flashes) */try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&"IntersectionObserver" in window)document.documentElement.classList.add("anim")}catch(e){}</script>
-<meta name="description" content="Cuci karpet gulung & portable di Kuala Lumpur & Selangor. Kami ambil, cuci & hantar balik. Dari RM2 sekaki persegi. Tempah online, deposit RM20.">
+<meta name="description" content="Cuci karpet gulung & portable di Kuala Lumpur & Selangor. Kami ambil, cuci & hantar balik. Dari RM2 sekaki persegi. Tempah online, deposit 40%.">
 @include('partials.meta')
 @include('partials.gtm', ['part' => 'head'])
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
@@ -476,7 +476,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
     <div class="head">
       <div class="eyebrow"><span class="ms">Tempah pickup</span><span class="en">Book a pickup</span></div>
       <h2><span class="ms">Tempah terus di sini</span><span class="en">Book right here</span></h2>
-      <p class="lede"><span class="ms">Karpet dari kalkulator di atas dihantar bersama tempahan. Pilih tarikh &amp; slot, kemudian bayar deposit RM{{ (float) $deposit }} secara online (FPX) untuk kunci slot. Deposit ditolak daripada jumlah akhir.</span><span class="en">The rugs from the calculator above are sent with your booking. Choose a date and slot, then pay a RM{{ (float) $deposit }} deposit online (FPX) to lock it in. The deposit comes off your final bill.</span></p>
+      <p class="lede"><span class="ms">Karpet dari kalkulator di atas dihantar bersama tempahan. Pilih tarikh &amp; slot, kemudian bayar deposit {{ (float) $depositPercent }}% daripada anggaran harga secara online (FPX) untuk kunci slot. Deposit ditolak daripada jumlah akhir.</span><span class="en">The rugs from the calculator above are sent with your booking. Choose a date and slot, then pay a {{ (float) $depositPercent }}% deposit of the estimate online (FPX) to lock it in. The deposit comes off your final bill.</span></p>
     </div>
     @if ($errors->any())
       <div class="errbox" role="alert"><b><span class="ms">Semak borang:</span><span class="en">Please check the form:</span></b>
@@ -497,7 +497,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
         <label class="f" for="b-slot"><span>Slot</span><select id="b-slot" name="pickup_slot" required data-url="{{ route('booking.slots') }}">@foreach (config('cucikarpet.slots') as $sl)<option value="{{ $sl }}" @selected(old('pickup_slot') === $sl)>{{ $sl }}</option>@endforeach</select><small id="slotnote" style="color:var(--muted)"></small></label>
         <label class="f full" for="b-notes"><span><span class="ms">Nota (pilihan)</span><span class="en">Notes (optional)</span></span><textarea id="b-notes" name="notes" maxlength="500" placeholder="">{{ old('notes') }}</textarea></label>
       </div>
-      <button type="submit" class="btn btn-go" style="justify-self:start"><span class="ms">Teruskan &amp; bayar deposit RM{{ (float) $deposit }}</span><span class="en">Continue &amp; pay RM{{ (float) $deposit }} deposit</span></button>
+      <button type="submit" class="btn btn-go" style="justify-self:start"><span class="ms">Teruskan &amp; bayar deposit {{ (float) $depositPercent }}%</span><span class="en">Continue &amp; pay the {{ (float) $depositPercent }}% deposit</span></button>
       <p class="small" style="color:var(--muted);font-size:.85rem"><span class="ms">Harga muktamad selepas karpet diukur semasa pickup. Baki dibayar semasa hantar. Batal sekurang-kurangnya {{ config('cucikarpet.refund_cutoff_hours') }} jam sebelum pickup untuk dapatkan semula deposit.</span><span class="en">Final price is confirmed after measuring at pickup. Pay the balance on delivery. Cancel at least {{ config('cucikarpet.refund_cutoff_hours') }} hours before pickup to get the deposit back.</span></p>
     </form>
 
@@ -508,7 +508,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
       <button type="button" class="pd-x" data-close aria-label="Tutup / Close">✕</button>
     </div>
     <div class="pd-body">
-      <div class="pd-amt"><span><span class="ms">Bayar sekarang (FPX)</span><span class="en">Pay now (FPX)</span></span><b class="tnum">RM{{ number_format((float) $deposit, 2) }}</b></div>
+      <div class="pd-amt"><span><span class="ms">Bayar sekarang (FPX)</span><span class="en">Pay now (FPX)</span></span><b class="tnum" id="pd-deposit"></b></div>
       <dl class="pd-rows">
         <dt><span class="ms">Nama</span><span class="en">Name</span></dt><dd id="pd-name"></dd>
         <dt><span class="ms">Pickup</span><span class="en">Pickup</span></dt><dd id="pd-pickup"></dd>
@@ -517,13 +517,13 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
         <dt><span class="ms">Baki semasa hantar</span><span class="en">Balance on delivery</span></dt><dd id="pd-balance" class="tnum"></dd>
       </dl>
       <ol class="pd-steps">
-        <li><span><span class="ms">Anda dibawa ke <b>SecurePay</b> untuk bayar RM{{ (float) $deposit }} melalui FPX (online banking).</span><span class="en">You go to <b>SecurePay</b> to pay RM{{ (float) $deposit }} by FPX (online banking).</span></span></li>
+        <li><span><span class="ms">Anda dibawa ke <b>SecurePay</b> untuk bayar deposit {{ (float) $depositPercent }}% melalui FPX (online banking).</span><span class="en">You go to <b>SecurePay</b> to pay the {{ (float) $depositPercent }}% deposit by FPX (online banking).</span></span></li>
         <li><span><span class="ms">Selepas bayar, anda kembali ke cucikarpet.co secara automatik.</span><span class="en">After paying, you come back to cucikarpet.co automatically.</span></span></li>
         <li><span><span class="ms">Kami sahkan tempahan dan hantar emel ke <b id="pd-email"></b>.</span><span class="en">We confirm the booking and email <b id="pd-email-en"></b>.</span></span></li>
       </ol>
       <p class="pd-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><span class="ms">Bayaran diproses dengan selamat oleh SecurePay. Kami tidak menyimpan maklumat bank anda. Batal sekurang-kurangnya {{ config('cucikarpet.refund_cutoff_hours') }} jam sebelum pickup untuk dapatkan semula deposit.</span><span class="en">Payment is handled securely by SecurePay. We never see your bank details. Cancel at least {{ config('cucikarpet.refund_cutoff_hours') }} hours before pickup to get the deposit back.</span></span></p>
       <div class="pd-actions">
-        <button type="button" class="btn btn-go" id="pd-pay"><span class="ms">Bayar RM{{ (float) $deposit }} dengan FPX</span><span class="en">Pay RM{{ (float) $deposit }} with FPX</span></button>
+        <button type="button" class="btn btn-go" id="pd-pay"><span class="ms">Bayar deposit dengan FPX</span><span class="en">Pay the deposit with FPX</span></button>
         <button type="button" class="btn btn-ghost" data-close><span class="ms">Kembali &amp; ubah</span><span class="en">Go back &amp; edit</span></button>
       </div>
     </div>
@@ -536,7 +536,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
       <h2><span class="ms">Dari rumah anda dan kembali, bersih</span><span class="en">From your door and back, clean</span></h2>
     </div>
     <ol class="steps">
-      <li><h3><span class="ms">Tempah online</span><span class="en">Book online</span></h3><p><span class="ms">Kira harga, pilih slot pickup dan bayar deposit RM{{ (float) $deposit }}. Kami sahkan melalui emel.</span><span class="en">Work out the price, choose a pickup slot and pay a RM{{ (float) $deposit }} deposit. We confirm by email.</span></p></li>
+      <li><h3><span class="ms">Tempah online</span><span class="en">Book online</span></h3><p><span class="ms">Kira harga, pilih slot pickup dan bayar deposit {{ (float) $depositPercent }}%. Kami sahkan melalui emel.</span><span class="en">Work out the price, choose a pickup slot and pay a {{ (float) $depositPercent }}% deposit. We confirm by email.</span></p></li>
       <li><h3><span class="ms">Kami ambil</span><span class="en">We pick it up</span></h3><p><span class="ms">Team kami datang, ukur setiap karpet dan pasang tag supaya tidak tertukar.</span><span class="en">Our team comes over, measures each rug and tags it so nothing gets mixed up.</span></p></li>
       <li><h3><span class="ms">Cuci &amp; keringkan</span><span class="en">Wash &amp; dry</span></h3><p><span class="ms">Dicuci ikut jenis fabrik, kemudian dikeringkan sepenuhnya sebelum diperiksa.</span><span class="en">Washed to suit the fabric, then dried completely before a final check.</span></p></li>
       <li><h3><span class="ms">Hantar balik</span><span class="en">Delivered back</span></h3><p><span class="ms">Karpet digulung kemas dan dihantar ke pintu anda. Bayar baki semasa penghantaran.</span><span class="en">Rolled up neatly and delivered to your door. Pay the balance on delivery.</span></p></li>
@@ -561,7 +561,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
       <details><summary><span class="ms">Saya tak pasti jenis karpet saya.</span><span class="en">I'm not sure what type my rug is.</span></summary><p><span class="ms">Pilih jenis yang paling hampir dalam kalkulator. Team kami semak karpet semasa pickup dan sahkan harga sebelum dicuci.</span><span class="en">Pick the closest type in the calculator. Our team checks the rug at pickup and confirms the price before cleaning.</span></p></details>
       <details><summary><span class="ms">Berapa lama karpet saya akan siap?</span><span class="en">How long until my rug is back?</span></summary><p><span class="ms">Biasanya 5–7 hari bekerja dari pickup. Karpet tebal seperti shaggy mungkin ambil masa lebih lama untuk kering.</span><span class="en">Usually 5–7 working days from pickup. Thick rugs such as shaggy can take longer to dry.</span></p></details>
       <details><summary><span class="ms">Cuci karpet dinding-ke-dinding?</span><span class="en">Do you clean wall-to-wall carpet?</span></summary><p><span class="ms">Servis kami untuk karpet gulung dan portable yang boleh dibawa ke tempat cucian kami.</span><span class="en">Our service is for rugs and portable carpets that can be taken to our cleaning facility.</span></p></details>
-      <details><summary><span class="ms">Bagaimana cara bayar?</span><span class="en">How do I pay?</span></summary><p><span class="ms">Deposit RM{{ (float) $deposit }} dibayar online (FPX) semasa tempah untuk kunci slot pickup. Baki dibayar semasa karpet dihantar balik: tunai, DuitNow QR atau pindahan bank.</span><span class="en">A RM{{ (float) $deposit }} deposit is paid online (FPX) when you book, to lock in the pickup slot. The balance is paid when your rug comes back: cash, DuitNow QR or bank transfer.</span></p></details>
+      <details><summary><span class="ms">Bagaimana cara bayar?</span><span class="en">How do I pay?</span></summary><p><span class="ms">Deposit {{ (float) $depositPercent }}% daripada anggaran harga dibayar online (FPX) semasa tempah untuk kunci slot pickup. Baki dibayar semasa karpet dihantar balik: tunai, DuitNow QR atau pindahan bank.</span><span class="en">A deposit of {{ (float) $depositPercent }}% of the estimate is paid online (FPX) when you book, to lock in the pickup slot. The balance is paid when your rug comes back: cash, DuitNow QR or bank transfer.</span></p></details>
       <details><summary><span class="ms">Boleh saya batal?</span><span class="en">Can I cancel?</span></summary><p><span class="ms">Boleh, melalui pautan dalam emel anda atau halaman <a href="{{ route('track.form') }}">Semak order</a>. Batal sekurang-kurangnya {{ config('cucikarpet.refund_cutoff_hours') }} jam sebelum slot pickup dan deposit dipulangkan melalui pindahan bank. Selepas itu, deposit tidak dipulangkan.</span><span class="en">Yes, from the link in your email or the <a href="{{ route('track.form') }}">Track order</a> page. Cancel at least {{ config('cucikarpet.refund_cutoff_hours') }} hours before the pickup slot and the deposit is refunded by bank transfer. After that, it is not refunded.</span></p></details>
     </div>
   </div></section>
@@ -579,7 +579,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
 </main>
 
 
-<script>window.CK_CFG = {!! json_encode(["rates" => $rates, "freeFrom" => $freeFrom, "pickupFee" => $pickupFee, "deposit" => (float) $deposit], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};</script>
+<script>window.CK_CFG = {!! json_encode(["rates" => $rates, "freeFrom" => $freeFrom, "pickupFee" => $pickupFee, "depositPercent" => (float) $depositPercent], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};</script>
 <script>
 (function(){
   var CFG = window.CK_CFG || {}; var FREE_FROM = CFG.freeFrom || 150, PICKUP_FEE = CFG.pickupFee || 15;
@@ -688,7 +688,10 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
       document.getElementById("pd-pickup").textContent=day+", "+val("b-slot");
       document.getElementById("pd-address").textContent=val("b-address")+(val("b-area")?", "+val("b-area"):"");
       document.getElementById("pd-items").textContent=n+t(" karpet · anggaran "," rug"+(n>1?"s":"")+" · estimate ")+rm(est);
-      document.getElementById("pd-balance").textContent="± "+rm(Math.max(0,est-(CFG.deposit||0)));
+      // Preview only: the server works the deposit out again from the carpets it prices.
+      var dep=Math.round(est*(CFG.depositPercent||0))/100;
+      document.getElementById("pd-deposit").textContent=rm(dep);
+      document.getElementById("pd-balance").textContent="± "+rm(Math.max(0,est-dep));
       document.getElementById("pd-email").textContent=val("b-email");
       document.getElementById("pd-email-en").textContent=val("b-email");
     }

@@ -75,6 +75,14 @@ class OrderPricing
         ];
     }
 
+    /** Online deposit for an estimated total: deposit_percent of it, to the sen. 0 = no deposit. */
+    public static function depositFor(float $total): float
+    {
+        $percent = (float) config('cucikarpet.deposit_percent');
+
+        return $percent > 0 && $total > 0 ? round($total * $percent / 100, 2) : 0.0;
+    }
+
     public static function rm(float|string|null $amount): string
     {
         return 'RM'.number_format((float) $amount, 2);

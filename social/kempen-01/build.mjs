@@ -159,7 +159,7 @@ const proses = [
    <h2>Tempah online.</h2>
    <p class="body">Pilih slot pickup yang sesuai:</p>
    <div class="slots"><div>Pagi<small>9–12</small></div><div>Petang<small>2–5</small></div><div>Malam<small>8–10</small></div></div>
-   <p class="body">Deposit <b>RM20 melalui FPX</b> untuk kunci slot. Batal 24 jam sebelum pickup, deposit dipulangkan.</p>`,
+   <p class="body">Deposit <b>40% melalui FPX</b> untuk kunci slot. Batal 24 jam sebelum pickup, deposit dipulangkan.</p>`,
   `<div class="step">02</div>
    <h2>Kami datang ambil.</h2>
    <p class="body">Team kami ukur karpet anda dan pasang tag. Setiap karpet ada label sendiri, supaya tak tertukar.</p>

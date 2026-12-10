@@ -23,8 +23,9 @@ return [
     // Website bookings per pickup date + slot (unpaid holds count until they expire).
     'slot_capacity' => (int) env('CK_SLOT_CAPACITY', 4),
 
-    // Online deposit at booking (RM), paid through SecurePay. 0 = no deposit.
-    'deposit' => (float) env('CK_DEPOSIT', 20),
+    // Online deposit at booking, as a percentage of the estimated total, paid through SecurePay.
+    // 0 = no deposit. (Replaces the old fixed CK_DEPOSIT amount.)
+    'deposit_percent' => (float) env('CK_DEPOSIT_PERCENT', 40),
 
     // Minutes an unpaid booking holds its slot before it is cancelled.
     'deposit_hold_minutes' => (int) env('CK_DEPOSIT_HOLD_MINUTES', 60),

@@ -22,7 +22,7 @@ class DepositFlowTest extends CkTestCase
         Queue::fake();
         config([
             'services.securepay' => ['uid' => 'uid-test', 'auth_token' => 'tok-test', 'checksum_token' => 'chk-test', 'sandbox' => true],
-            'cucikarpet.deposit' => 20,
+            'cucikarpet.deposit_percent' => 40,
             'cucikarpet.slot_capacity' => 2,
             'cucikarpet.admin_notify_email' => 'admin@example.com',
         ]);
@@ -38,7 +38,7 @@ class DepositFlowTest extends CkTestCase
         ], $overrides);
     }
 
-    private function fakeGateway(bool $paid = true, string $amount = '20.00'): void
+    private function fakeGateway(bool $paid = true, string $amount = '89.60'): void
     {
         Http::fake([
             'sandbox.securepay.my/api/apis/payments' => Http::response(['payment_url' => 'https://sandbox.securepay.my/api/apis/abc/payment_session', 'data' => []]),
@@ -63,10 +63,11 @@ class DepositFlowTest extends CkTestCase
 
         $this->assertSame(OrderStatus::Deposit, $order->status);
         $this->assertSame(DepositStatus::Pending, $order->deposit_status);
+        $this->assertEquals(89.60, $order->deposit_amount); // 40% of 2 × 5×7 standard = RM224
         $this->assertSame(0, EmailLog::count()); // nothing until the deposit is paid
         $this->assertSame(0, Order::active()->count()); // admin's list ignores unpaid holds
         Http::assertSent(fn ($r) => str_contains($r->url(), '/apis/payments')
-            && $r['transaction_amount'] === '20.00' && $r['order_number'] === $order->number.'-1'
+            && $r['transaction_amount'] === '89.60' && $r['order_number'] === $order->number.'-1'
             && $r->hasHeader('Authorization', 'Basic '.base64_encode('uid-test:tok-test')));
     }
 
@@ -159,10 +160,20 @@ class DepositFlowTest extends CkTestCase
         $this->post('/bayaran/callback', ['order_number' => $order->number.'-1']);
         $order->refresh();
 
-        $this->assertEquals(224 - 20, $order->balanceDue()); // 2 × 5×7 standard = RM224, free pickup
+        $this->assertEquals(224 - 89.60, $order->balanceDue()); // 2 × 5×7 standard = RM224, free pickup
         $this->assertSame(OrderStatus::Selesai, app(OrderService::class)->completeDelivery($order, \App\Enums\PaymentMethod::Tunai)->status);
         $this->assertSame(PaymentStatus::Paid, $order->fresh()->payment_status);
         $this->assertEquals(0, $order->fresh()->balanceDue());
+    }
+
+    public function test_the_deposit_is_a_percentage_of_the_total_to_the_sen(): void
+    {
+        $this->assertSame(69.12, \App\Services\OrderPricing::depositFor(172.80)); // 6×9 standard
+        $this->assertSame(6.20, \App\Services\OrderPricing::depositFor(15.50));   // tiny rug + RM15 pickup fee
+        $this->assertSame(0.0, \App\Services\OrderPricing::depositFor(0));
+
+        config(['cucikarpet.deposit_percent' => 0]);
+        $this->assertSame(0.0, \App\Services\OrderPricing::depositFor(172.80));
     }
 
     private function paidOrder(string $pickupDate, string $slot = 'Pagi (9–12)'): Order

@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Models\CarpetType;
 use App\Models\Order;
 use App\Services\DepositService;
+use App\Services\OrderPricing;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,7 @@ class BookingController extends Controller
             'rates' => CarpetType::where('active', true)->pluck('rate_per_sqft', 'code')->map(fn ($r) => (float) $r),
             'freeFrom' => (float) config('cucikarpet.free_pickup_from'),
             'pickupFee' => (float) config('cucikarpet.pickup_fee'),
-            'deposit' => (float) config('cucikarpet.deposit'),
+            'depositPercent' => (float) config('cucikarpet.deposit_percent'),
         ]);
     }
 
@@ -106,7 +107,8 @@ class BookingController extends Controller
                 'pickup_slot' => $data['pickup_slot'] ?? null,
                 'notes' => $data['notes'] ?? null,
                 'source' => 'website',
-                'deposit' => (float) config('cucikarpet.deposit'),
+                // Priced here from the carpets, never from the browser's estimate.
+                'deposit' => OrderPricing::depositFor(OrderPricing::totals(OrderPricing::lines($carpets))['total']),
             ],
             notify: true,
         );
