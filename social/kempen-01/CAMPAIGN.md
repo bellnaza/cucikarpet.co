@@ -56,7 +56,7 @@ Faceless voiceover, shot vertically, text kept inside the safe zone (y 230–144
 | 0:10 | Darab dengan kadar jenis karpet. Standard, RM3.20. | × RM3.20 | Rate card (carousel slide 5) |
 | 0:13 | Jadi RM172.80. Tak payah agak. | RM172.80 | Care tag close-up |
 | 0:15 | Pickup dan hantar percuma dari RM150. | Pickup percuma ≥RM150 | Van / rug rolled at door |
-| 0:17 | Nak saya kira karpet anda? Komen HARGA. | Komen HARGA | Rug, wide |
+| 0:17 | Nak kami kirakan karpet anda? Komen HARGA. | Komen HARGA | Rug, wide |
 | 0:20 | Dua nombor. Itu je. | — | Loop back to the tape |
 
 ### Reel 3 — "Jangan cuci dalam bilik air." (Opinion, ~24s)
