@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<style>
+  @keyframes whip-in { from { translate: 110vw 0 } }   @keyframes whip-out { to { translate: -110vw 0 } }
+  @keyframes zoom-in { from { scale: 1.7; opacity: 0 } } @keyframes zoom-out { to { scale: .6; opacity: 0 } }
+  @keyframes up-in { from { translate: 0 100vh } }      @keyframes up-out { to { translate: 0 -100vh } }
+</style>
+</head>
+<body>
+<section>
+  <iframe id="c1-5cara" src="../../c1-5cara.html#t=0,4" at="0" style="animation: whip-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="c2-vakum" src="../../c2-vakum.html#t=0,4" at="4" style="animation: whip-in .3s cubic-bezier(.2,.9,.25,1) both, zoom-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="c3-lembap" src="../../c3-lembap.html#t=0,4" at="8" style="animation: zoom-in .3s cubic-bezier(.2,.9,.25,1) both, up-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="c4-tumpahan" src="../../c4-tumpahan.html#t=0,4" at="12" style="animation: up-in .3s cubic-bezier(.2,.9,.25,1) both, whip-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="c5-cuci" src="../../c5-cuci.html#t=0,4" at="16" style="animation: whip-in .3s cubic-bezier(.2,.9,.25,1) both, zoom-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="c6-kering" src="../../c6-kering.html#t=0,4" at="20" style="animation: zoom-in .3s cubic-bezier(.2,.9,.25,1) both, up-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="c7-cta" src="../../c7-cta.html#t=0,6" at="24" style="animation: up-in .3s cubic-bezier(.2,.9,.25,1) both"></iframe>
+</section>
+<section>
+  <audio id="whoosh-1" src="../../assets/community-sound-fast-zoom-whoosh-663019.mp3" at="3.7" volume="0.55"></audio>
+  <audio id="whoosh-2" src="../../assets/community-sound-fast-zoom-whoosh-663019.mp3" at="7.7" volume="0.55"></audio>
+  <audio id="whoosh-3" src="../../assets/community-sound-fast-zoom-whoosh-663019.mp3" at="11.7" volume="0.55"></audio>
+  <audio id="whoosh-4" src="../../assets/community-sound-fast-zoom-whoosh-663019.mp3" at="15.7" volume="0.55"></audio>
+  <audio id="whoosh-5" src="../../assets/community-sound-fast-zoom-whoosh-663019.mp3" at="19.7" volume="0.55"></audio>
+  <audio id="whoosh-6" src="../../assets/community-sound-fast-zoom-whoosh-663019.mp3" at="23.7" volume="0.55"></audio>
+</section>
+<section>
+  <audio id="music" src="../../assets/community-music-minimal-techno-groove-d0efe4.mp3#t=0,30" volume="0.9" overrides='[{"fade":[0.2,1.5]}]'></audio>
+</section>
+<section>
+  <iframe id="bg" src="../../bg.html#t=0,30"></iframe>
+</section>
+</body>
+</html>

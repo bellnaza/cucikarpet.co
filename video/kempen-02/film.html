@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<style>
+  @keyframes whip-in { from { translate: 110vw 0 } }   @keyframes whip-out { to { translate: -110vw 0 } }
+  @keyframes zoom-in { from { scale: 1.7; opacity: 0 } } @keyframes zoom-out { to { scale: .6; opacity: 0 } }
+  @keyframes up-in { from { translate: 0 100vh } }      @keyframes up-out { to { translate: 0 -100vh } }
+</style>
+</head>
+<body>
+<section>
+  <iframe id="a1-nampak" src="a1-nampak.html#t=0,4" at="0" style="animation: whip-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="a2-habuk" src="a2-habuk.html#t=0,5" at="4" style="animation: whip-in .3s cubic-bezier(.2,.9,.25,1) both, zoom-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="a3-hama" src="a3-hama.html#t=0,5" at="9" style="animation: zoom-in .3s cubic-bezier(.2,.9,.25,1) both, up-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="a4-lembap" src="a4-lembap.html#t=0,5" at="14" style="animation: up-in .3s cubic-bezier(.2,.9,.25,1) both, whip-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="a5-alahan" src="a5-alahan.html#t=0,5" at="19" style="animation: whip-in .3s cubic-bezier(.2,.9,.25,1) both, zoom-out .3s cubic-bezier(.6,0,.9,.4) calc(var(--clip-length) - .3s) both"></iframe>
+  <iframe id="a6-cta" src="a6-cta.html#t=0,6" at="24" style="animation: zoom-in .3s cubic-bezier(.2,.9,.25,1) both"></iframe>
+</section>
+<section>
+  <audio id="whoosh-1" src="assets/community-sound-fast-zoom-whoosh-663019.mp3" at="3.7" volume="0.61"></audio>
+  <audio id="whoosh-2" src="assets/community-sound-fast-zoom-whoosh-663019.mp3" at="8.7" volume="0.61"></audio>
+  <audio id="whoosh-3" src="assets/community-sound-fast-zoom-whoosh-663019.mp3" at="13.7" volume="0.61"></audio>
+  <audio id="whoosh-4" src="assets/community-sound-fast-zoom-whoosh-663019.mp3" at="18.7" volume="0.61"></audio>
+  <audio id="whoosh-5" src="assets/community-sound-fast-zoom-whoosh-663019.mp3" at="23.7" volume="0.61"></audio>
+</section>
+<section>
+  <audio id="music" src="assets/community-music-confident-minimal-tech-groove-52a6fa.mp3#t=0,30" volume="0.998" overrides='[{"fade":[0.2,1.5]}]'></audio>
+</section>
+<section>
+  <iframe id="bg" src="bg.html#t=0,30"></iframe>
+</section>
+</body>
+</html>

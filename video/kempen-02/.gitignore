@@ -1,0 +1,3 @@
+# Studio state and caches, and rendered videos (rebuild with: npx -y openfilm@latest film render)
+.openfilm/
+*.mp4

@@ -1,0 +1,13 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><link rel="stylesheet" href="shared/brand.css"></head><body>
+<div class="stage ">
+<div class="kick" data-in="0.1" data-fx="left">Jaga karpet di rumah</div>
+<div class="mega" style="font-size:220px" data-in="0.2" data-fx="pop">5 cara</div>
+<div class="big" data-in="0.9">kurangkan <span class="mark" data-in="1.3" data-fx="mark" data-dur="0.45">hama</span> dalam karpet.</div>
+<div class="m" data-in="1.8" data-fx="pop">MITE</div>
+</div>
+<script type="module">
+import { shot, mite, rug, specks } from "./shared/kit.js";
+document.querySelector(".m").innerHTML = mite({ size: 200 });
+shot(4);
+</script>
+</body></html>

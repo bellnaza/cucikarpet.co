@@ -1,0 +1,37 @@
+/* Kempen 02 reels: bold brand type on a transparent page. The moving background is its own
+   track (bg.html), so shots can whip and zoom over it without showing black. */
+@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Figtree:wght@500;600;700&display=block");
+
+:root { --brand: #0B3BA8; --brand-deep: #082C80; --sky: #BFE4FF; --rug: #E8F3FF; --rug-line: #0B3BA8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: transparent; }
+body { font-family: Figtree, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+
+/* 9:16 safe zone: clear of Instagram's top bar, caption and the buttons at the right. */
+.stage { position: absolute; inset: 0; padding: 260px 190px 440px 100px; display: flex; flex-direction: column; justify-content: center; gap: 36px; }
+.stage.center { align-items: center; text-align: center; padding: 260px 100px 440px; }
+
+.kick { align-self: flex-start; font: 700 34px/1 Lexend; letter-spacing: .12em; text-transform: uppercase; color: var(--brand-deep);
+  background: var(--sky); padding: 14px 22px; border-radius: 10px; }
+.center .kick { align-self: center; }
+.mega { font: 800 150px/.98 Lexend; letter-spacing: -.035em; }
+.huge { font: 800 120px/1.08 Lexend; letter-spacing: -.03em; }
+.big { font: 800 96px/1.14 Lexend; letter-spacing: -.025em; }
+.line { display: block; }
+.sky { color: var(--sky); }
+/* Highlighter: a sky block swept in behind the words (data-fx="mark" drives --m). */
+.mark { color: var(--brand-deep); padding: 0 .14em; margin: 0 -.06em; border-radius: .12em; --m: 100%;
+  background: linear-gradient(var(--sky), var(--sky)) no-repeat left 62% / var(--m) 84%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.sub { font: 600 44px/1.3 Figtree; color: #DCEBFF; max-width: 800px; }
+.sub b { color: #fff; }
+.src { font: 500 32px/1.3 Figtree; color: rgba(220,235,255,.7); }
+.pill { align-self: flex-start; background: #fff; color: var(--brand); font: 800 52px/1 Lexend; padding: 30px 48px; border-radius: 999px; }
+.center .pill { align-self: center; }
+.chip { display: inline-flex; align-items: center; gap: 22px; font: 800 70px/1 Lexend; }
+.chip i { width: 76px; height: 76px; flex: none; border-radius: 50%; background: var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B3BA8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/44px no-repeat; }
+.num { font: 800 260px/.85 Lexend; color: transparent; -webkit-text-stroke: 5px var(--sky); letter-spacing: -.04em; }
+.logo { height: 120px; display: block; }
+.art { position: relative; }
+.abs { position: absolute; }
+.rug { display: block; width: 100%; height: auto; overflow: visible; }
+.dot { position: absolute; border-radius: 50%; background: var(--sky); }

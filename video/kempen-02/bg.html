@@ -1,0 +1,26 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; background: linear-gradient(160deg, #0B3BA8 0%, #082C80 100%); }
+  #grid { position: absolute; inset: -120px; background:
+    linear-gradient(rgba(191,228,255,.08) 2px, transparent 2px) 0 0/90px 90px,
+    linear-gradient(90deg, rgba(191,228,255,.08) 2px, transparent 2px) 0 0/90px 90px; }
+  .glow { position: absolute; width: 1300px; height: 1300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(191,228,255,.22), transparent 62%); }
+</style></head><body>
+<div id="grid"></div>
+<div class="glow" id="g1"></div>
+<div class="glow" id="g2" style="width:900px;height:900px;opacity:.7"></div>
+<script type="module">
+// Brand background for every shot: a slowly drifting blueprint grid and two soft glows.
+const grid = document.getElementById("grid"), g1 = document.getElementById("g1"), g2 = document.getElementById("g2");
+window.film = {
+  duration: 30,
+  frame(t) {
+    grid.style.translate = `${(t * 9) % 90}px ${(t * 14) % 90}px`;
+    g1.style.left = 120 + Math.sin(t * 0.35) * 260 + "px"; g1.style.top = -300 + Math.cos(t * 0.27) * 220 + "px";
+    g2.style.left = -300 + Math.cos(t * 0.31) * 200 + "px"; g2.style.top = 1200 + Math.sin(t * 0.22) * 260 + "px";
+  },
+};
+</script>
+</body></html>

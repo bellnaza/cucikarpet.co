@@ -1,0 +1,15 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><link rel="stylesheet" href="shared/brand.css"></head><body>
+<div class="stage ">
+<div class="kick" data-in="0.1" data-fx="left">Alahan hama habuk</div>
+<div class="mega"><span class="line" data-in="0.2" data-fx="pop">Kulit</span><span class="line" data-in="0.45" data-fx="pop">gatal?</span></div>
+<div class="huge" data-in="1.1">Bersin <span class="mark" style="white-space:nowrap" data-in="1.5" data-fx="mark" data-dur="0.45">pagi-pagi?</span></div>
+<div style="display:flex;gap:30px;align-items:flex-end;margin-top:20px">
+  <div class="m" data-in="2.1" data-fx="pop">MITE</div><div class="m" data-in="2.3" data-fx="pop">MITE</div><div class="m" data-in="2.5" data-fx="pop">MITE</div>
+</div>
+</div>
+<script type="module">
+import { shot, mite, rug, specks } from "./shared/kit.js";
+document.querySelectorAll(".m").forEach((e, i) => e.innerHTML = mite({ size: [220, 150, 110][i] }));
+shot(4.5);
+</script>
+</body></html>

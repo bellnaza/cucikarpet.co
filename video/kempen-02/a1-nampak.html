@@ -1,0 +1,19 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><link rel="stylesheet" href="shared/brand.css"></head><body>
+<div class="stage ">
+<div class="kick" data-in="0.1" data-fx="left">Dalam karpet anda</div>
+<div class="mega"><span class="line" data-in="0.2">Nampak</span><span class="line" data-in="0.4">bersih?</span></div>
+<div class="big" data-in="1.2">Cuba tengok <span class="mark" data-in="1.6" data-fx="mark" data-dur="0.45">dekat.</span></div>
+<div class="art" style="width:720px" data-in="0.6" data-fx="zoom" data-dur="0.6">
+  <div id="rug"></div>
+  <div class="abs" style="left:150px;top:90px" data-in="2.0" data-fx="pop">MITE</div>
+  <div class="abs" style="left:420px;top:200px" data-in="2.25" data-fx="pop">MITE</div>
+  <div class="abs" style="left:260px;top:300px" data-in="2.5" data-fx="pop">MITE</div>
+</div>
+</div>
+<script type="module">
+import { shot, mite, rug, specks } from "./shared/kit.js";
+document.getElementById("rug").innerHTML = rug({ dirty: true });
+document.querySelectorAll(".abs").forEach((e, i) => e.innerHTML = mite({ size: [130, 110, 90][i] }));
+shot(4);
+</script>
+</body></html>
