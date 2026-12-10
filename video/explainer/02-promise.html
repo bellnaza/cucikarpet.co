@@ -1,0 +1,20 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><link rel="stylesheet" href="shared/brand.css"></head><body>
+<div class="stage">
+  <div>
+    <div class="kick" data-in="0.1">Jadi kami buat semuanya</div>
+    <h1 data-in="0.3">Kami ambil.<br>Cuci.<br><em>Hantar balik.</em></h1>
+    <p class="body" data-in="1.8">Dari pintu rumah anda, balik ke pintu yang sama.</p>
+  </div>
+  <div id="art" class="solo"></div>
+</div>
+<script type="module">
+import { shot, rug, ease } from "./shared/kit.js";
+document.getElementById("art").innerHTML = rug({ dirty: true, tag: false, roll: false, dims: false });
+const dirt = document.querySelector(".dirt"), sparks = [...document.querySelectorAll(".sparkle path")];
+sparks.forEach((s) => { s.style.transformBox = "fill-box"; s.style.transformOrigin = "center"; });
+shot(5.5, (t) => {
+  dirt.style.opacity = 1 - ease((t - 1.2) / 1.4);
+  sparks.forEach((s, i) => { const p = ease((t - 2.4 - i * 0.2) / 0.5); s.style.opacity = p; s.style.scale = String(0.3 + 0.7 * p); });
+});
+</script>
+</body></html>

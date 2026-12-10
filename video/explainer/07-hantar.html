@@ -1,0 +1,20 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><link rel="stylesheet" href="shared/brand.css"></head><body>
+<div class="stage">
+  <div>
+    <div class="kick" data-in="0.1">Hantar balik ke pintu</div>
+    <h2 data-in="0.3">Baki bayar<br><em>masa kami hantar.</em></h2>
+    <div class="chips">
+      <div class="chip" data-in="1.4" data-fx="pop">Tunai</div>
+      <div class="chip" data-in="1.6" data-fx="pop">DuitNow QR</div>
+      <div class="chip" data-in="1.8" data-fx="pop">Pindahan bank</div>
+    </div>
+    <p class="body" data-in="3.0">Batal sekurang-kurangnya 24 jam sebelum pickup, <b>deposit dipulangkan.</b></p>
+  </div>
+  <div id="art" data-in="0.3" data-fx="pop" data-dur="0.7"></div>
+</div>
+<script type="module">
+import { shot, rug, ease } from "./shared/kit.js";
+document.getElementById("art").innerHTML = rug({ dims: false });
+shot(7);
+</script>
+</body></html>

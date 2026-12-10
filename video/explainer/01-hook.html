@@ -1,0 +1,17 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><link rel="stylesheet" href="shared/brand.css"></head><body>
+<div class="stage">
+  <div>
+    <div class="kick" data-in="0.2">Cuci karpet · KL &amp; Selangor</div>
+    <h1 data-in="0.5">Karpet besar<br>tak muat <em>mesin basuh?</em></h1>
+    <p class="body" data-in="1.6">Cuci dalam bilik air pula susah kering, dan lama-lama berbau.</p>
+  </div>
+  <div id="art" class="solo" data-in="0.3" data-fx="pop" data-dur="0.8"></div>
+</div>
+<script type="module">
+import { shot, rug, ease } from "./shared/kit.js";
+document.getElementById("art").innerHTML = rug({ dirty: true, tag: false, roll: false, dims: false });
+document.querySelector(".sparkle").style.display = "none";
+const art = document.getElementById("art");
+shot(5.5, (t) => { art.style.rotate = (Math.sin(t * 1.4) * 1.2).toFixed(3) + "deg"; });
+</script>
+</body></html>

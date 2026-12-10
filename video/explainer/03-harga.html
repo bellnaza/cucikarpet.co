@@ -1,0 +1,18 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><link rel="stylesheet" href="shared/brand.css"></head><body>
+<div class="stage">
+  <div>
+    <div class="kick" data-in="0.1">Harga ikut ukuran</div>
+    <div class="eq" data-in="1.6" style="margin-top:44px">9 kaki × 6 kaki = 54 sqft</div>
+    <div class="eq" data-in="3.0" style="margin-top:18px">54 sqft × RM3.20 =</div>
+    <div class="big" style="margin-top:22px"><em data-in="4.0" data-fx="pop" data-count="172.80" data-prefix="RM" data-dur="1.4">RM172.80</em></div>
+    <p class="body" data-in="6.2">Contoh karpet Standard. Team kami <b>ukur semula masa pickup</b> dan sahkan harga akhir.</p>
+  </div>
+  <div id="art" data-in="0.2" data-fx="pop" data-dur="0.7"></div>
+</div>
+<script type="module">
+import { shot, rug, ease } from "./shared/kit.js";
+document.getElementById("art").innerHTML = rug();
+const tag = document.querySelector(".tag");
+shot(10, (t) => { tag.style.opacity = ease((t - 4.6) / 0.6); });
+</script>
+</body></html>
