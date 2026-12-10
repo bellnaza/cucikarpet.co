@@ -1,6 +1,8 @@
 <?php
 
 use App\Services\DepositService;
+use App\Services\Instagram;
+use App\Services\InstagramException;
 use App\Services\SocialPublisher;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -31,3 +33,44 @@ Artisan::command('social:publish', function (SocialPublisher $publisher) {
 })->purpose('Publish scheduled Instagram posts');
 
 Schedule::command('social:publish')->everyMinute()->withoutOverlapping();
+
+// Read-only check of the Instagram connection: posts nothing and never prints the token.
+Artisan::command('social:check', function (Instagram $ig) {
+    $token = (string) config('services.instagram.access_token');
+    if (! $ig->configured()) {
+        $this->error('Belum disambung: isi INSTAGRAM_USER_ID dan INSTAGRAM_ACCESS_TOKEN dalam .env, kemudian `php artisan config:clear`.');
+
+        return 1;
+    }
+    if (! str_starts_with($token, 'EAA')) {
+        $this->warn('Token tak bermula dengan EAA. Kod ini guna graph.facebook.com, jadi perlukan System User token dari Business Settings.');
+    }
+
+    try {
+        $a = $ig->account();
+        $this->info("✓ Akaun: @{$a['username']}".(isset($a['followers_count']) ? " · {$a['followers_count']} pengikut" : '').(isset($a['media_count']) ? " · {$a['media_count']} post" : ''));
+    } catch (InstagramException $e) {
+        $this->error('✗ '.$e->getMessage());
+        $this->line($e->metaCode === 190 ? '  Token salah atau tamat tempoh: jana semula di Business Settings.' : '  Semak INSTAGRAM_USER_ID: ia nombor akaun IG, bukan @handle.');
+
+        return 1;
+    }
+
+    try {
+        $missing = array_diff(['instagram_basic', 'instagram_content_publish'], $granted = $ig->permissions());
+        $missing
+            ? $this->error('✗ Kebenaran kurang: '.implode(', ', $missing).' (ada: '.implode(', ', $granted).')')
+            : $this->info('✓ Kebenaran: '.implode(', ', $granted));
+    } catch (InstagramException $e) {
+        $this->warn('? Kebenaran tak dapat disemak: '.$e->getMessage());
+    }
+
+    try {
+        $l = $ig->publishingLimit();
+        $this->info("✓ Had terbit: {$l['used']} / {$l['max']} dalam 24 jam");
+    } catch (InstagramException $e) {
+        $this->warn('? Had terbit tak dapat disemak: '.$e->getMessage());
+    }
+
+    return 0;
+})->purpose('Check the Instagram connection without posting');

@@ -32,6 +32,28 @@ class Instagram
         return (string) config('services.instagram.user_id');
     }
 
+    /** Read-only: the connected account, e.g. ['username' => 'cucikarpet.co', 'media_count' => 3]. */
+    public function account(): array
+    {
+        return $this->call('account', fn (PendingRequest $c) => $c->get($this->user(), ['fields' => 'username,name,followers_count,media_count']));
+    }
+
+    /** Read-only: posts published through the API in the last 24 hours, and the cap. */
+    public function publishingLimit(): array
+    {
+        $d = $this->call('publishing limit', fn (PendingRequest $c) => $c->get($this->user().'/content_publishing_limit', ['fields' => 'config,quota_usage']))['data'][0] ?? [];
+
+        return ['used' => (int) ($d['quota_usage'] ?? 0), 'max' => (int) ($d['config']['quota_total'] ?? 0)];
+    }
+
+    /** Read-only: permissions the token was granted, e.g. ['instagram_basic', 'instagram_content_publish']. */
+    public function permissions(): array
+    {
+        $d = $this->call('permissions', fn (PendingRequest $c) => $c->get('me/permissions'));
+
+        return collect($d['data'] ?? [])->where('status', 'granted')->pluck('permission')->values()->all();
+    }
+
     /** @param  array<string, scalar>  $params  e.g. image_url, video_url, media_type, caption, children */
     public function createContainer(array $params): string
     {
