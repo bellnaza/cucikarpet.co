@@ -59,7 +59,7 @@ Faceless voiceover, shot vertically, text kept inside the safe zone (y 230–144
 | 0:17 | Nak kami kirakan karpet anda? Komen HARGA. | Komen HARGA | Rug, wide |
 | 0:20 | Dua nombor. Itu je. | — | Loop back to the tape |
 
-### Reel 3 — "Jangan cuci dalam bilik air." (Opinion, ~24s)
+### Reel 3 — "Jangan cuci dalam bilik air." (Opinion, ~25s)
 
 | Time | Voiceover | On screen | Shot |
 |---|---|---|---|
@@ -68,10 +68,10 @@ Faceless voiceover, shot vertically, text kept inside the safe zone (y 230–144
 | 0:05 | Air masuk sampai ke tapak. Kipas tak sampai ke situ. | Air sampai ke tapak | Hand presses pile, water shows |
 | 0:08 | Luar nampak kering. Dalam masih lembap. | Luar kering. Dalam lembap. | Split: top vs underside |
 | 0:10 | Sebab tu kami keringkan sepenuhnya dulu, baru periksa. | Kering dulu. Baru periksa. | Drying area |
-| 0:13 | Siap dalam 5 hingga 7 hari bekerja. | 5–7 hari bekerja | Clean rug rolled |
-| 0:16 | Kami ambil di rumah, hantar balik ke pintu. | Ambil & hantar | Delivery at door |
-| 0:19 | Nak anggaran harga? Komen HARGA. | Komen HARGA | Rug, wide |
-| 0:21 | Bilik air untuk mandi. Bukan untuk karpet shaggy. | — | Back to the bathroom (loop) |
+| 0:13 | Biasanya 5 hingga 7 hari bekerja. Shaggy tebal, lebih sikit. | 5–7 hari · shaggy tebal lebih | Clean rug rolled |
+| 0:17 | Kami ambil di rumah, hantar balik ke pintu. | Ambil & hantar | Delivery at door |
+| 0:20 | Nak anggaran harga? Komen HARGA. | Komen HARGA | Rug, wide |
+| 0:22 | Bilik air untuk mandi. Bukan untuk karpet shaggy. | — | Back to the bathroom (loop) |
 
 ### Reel 1 — "Hampir dibuang." (Proof, ~19s) · needs real footage
 
