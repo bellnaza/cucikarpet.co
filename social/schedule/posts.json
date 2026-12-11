@@ -1,0 +1,368 @@
+{
+  "root": "..",
+  "timezone": "Asia/Kuala_Lumpur",
+  "posts": [
+    {
+      "key": "k01-hero",
+      "title": "K01 Hero: Karpet kotor? Kami ambil",
+      "type": "feed",
+      "at": "2026-12-14 20:30",
+      "media": [
+        "kempen-01/post-hero/hero.png"
+      ],
+      "caption": "kempen-01/captions/3-post-hero.txt"
+    },
+    {
+      "key": "k01-hero-story",
+      "title": "Story: Hero",
+      "type": "story",
+      "at": "2026-12-14 21:00",
+      "media": [
+        "schedule/stories/k01-hero.png"
+      ]
+    },
+    {
+      "key": "explainer-reel",
+      "title": "Reel: Explainer 30s",
+      "type": "reel",
+      "at": "2026-12-16 20:30",
+      "media": [
+        "schedule/reels/explainer-30s.mp4"
+      ],
+      "caption": "schedule/captions/reel-explainer.txt"
+    },
+    {
+      "key": "explainer-story",
+      "title": "Story: Explainer 30s",
+      "type": "story",
+      "at": "2026-12-16 21:00",
+      "media": [
+        "schedule/reels/explainer-30s.mp4"
+      ]
+    },
+    {
+      "key": "k01-harga",
+      "title": "K01 Carousel Harga",
+      "type": "carousel",
+      "at": "2026-12-17 20:30",
+      "media": [
+        "kempen-01/carousel-harga/01.png",
+        "kempen-01/carousel-harga/02.png",
+        "kempen-01/carousel-harga/03.png",
+        "kempen-01/carousel-harga/04.png",
+        "kempen-01/carousel-harga/05.png",
+        "kempen-01/carousel-harga/06.png",
+        "kempen-01/carousel-harga/07.png",
+        "kempen-01/carousel-harga/08.png"
+      ],
+      "caption": "kempen-01/captions/1-carousel-harga.txt"
+    },
+    {
+      "key": "k01-harga-story",
+      "title": "Story: Carousel Harga",
+      "type": "story",
+      "at": "2026-12-17 21:00",
+      "media": [
+        "schedule/stories/k01-harga.png"
+      ]
+    },
+    {
+      "key": "k01-proses",
+      "title": "K01 Carousel Proses",
+      "type": "carousel",
+      "at": "2026-12-22 20:30",
+      "media": [
+        "kempen-01/carousel-proses/01.png",
+        "kempen-01/carousel-proses/02.png",
+        "kempen-01/carousel-proses/03.png",
+        "kempen-01/carousel-proses/04.png",
+        "kempen-01/carousel-proses/05.png",
+        "kempen-01/carousel-proses/06.png",
+        "kempen-01/carousel-proses/07.png"
+      ],
+      "caption": "kempen-01/captions/2-carousel-proses.txt"
+    },
+    {
+      "key": "k01-proses-story",
+      "title": "Story: Carousel Proses",
+      "type": "story",
+      "at": "2026-12-22 21:00",
+      "media": [
+        "schedule/stories/k01-proses.png"
+      ]
+    },
+    {
+      "key": "k02-dalam",
+      "title": "K02 Carousel Dalam",
+      "type": "carousel",
+      "at": "2026-12-28 20:30",
+      "media": [
+        "kempen-02/carousel-dalam/01.png",
+        "kempen-02/carousel-dalam/02.png",
+        "kempen-02/carousel-dalam/03.png",
+        "kempen-02/carousel-dalam/04.png",
+        "kempen-02/carousel-dalam/05.png",
+        "kempen-02/carousel-dalam/06.png",
+        "kempen-02/carousel-dalam/07.png"
+      ],
+      "caption": "kempen-02/captions/1-carousel-dalam.txt"
+    },
+    {
+      "key": "k02-dalam-story",
+      "title": "Story: K02 Carousel Dalam",
+      "type": "story",
+      "at": "2026-12-28 21:00",
+      "media": [
+        "schedule/stories/k02-dalam.png"
+      ]
+    },
+    {
+      "key": "k02-dalam-reel",
+      "title": "Reel: K02 Dalam",
+      "type": "reel",
+      "at": "2026-12-29 20:30",
+      "media": [
+        "schedule/reels/k02-dalam.mp4"
+      ],
+      "caption": "schedule/captions/reel-k02-dalam.txt"
+    },
+    {
+      "key": "k02-dalam-reel-story",
+      "title": "Story: Reel K02 Dalam",
+      "type": "story",
+      "at": "2026-12-29 21:00",
+      "media": [
+        "schedule/reels/k02-dalam.mp4"
+      ]
+    },
+    {
+      "key": "k02-alahan",
+      "title": "K02 Carousel Alahan",
+      "type": "carousel",
+      "at": "2026-12-30 20:30",
+      "media": [
+        "kempen-02/carousel-alahan/01.png",
+        "kempen-02/carousel-alahan/02.png",
+        "kempen-02/carousel-alahan/03.png",
+        "kempen-02/carousel-alahan/04.png",
+        "kempen-02/carousel-alahan/05.png",
+        "kempen-02/carousel-alahan/06.png",
+        "kempen-02/carousel-alahan/07.png"
+      ],
+      "caption": "kempen-02/captions/2-carousel-alahan.txt"
+    },
+    {
+      "key": "k02-alahan-story",
+      "title": "Story: K02 Carousel Alahan",
+      "type": "story",
+      "at": "2026-12-30 21:00",
+      "media": [
+        "schedule/stories/k02-alahan.png"
+      ]
+    },
+    {
+      "key": "k02-alahan-reel",
+      "title": "Reel: K02 Alahan",
+      "type": "reel",
+      "at": "2026-12-31 12:30",
+      "media": [
+        "schedule/reels/k02-alahan.mp4"
+      ],
+      "caption": "schedule/captions/reel-k02-alahan.txt"
+    },
+    {
+      "key": "k02-alahan-reel-story",
+      "title": "Story: Reel K02 Alahan",
+      "type": "story",
+      "at": "2026-12-31 13:00",
+      "media": [
+        "schedule/reels/k02-alahan.mp4"
+      ]
+    },
+    {
+      "key": "k02-jaga",
+      "title": "K02 Carousel Jaga",
+      "type": "carousel",
+      "at": "2027-01-02 20:30",
+      "media": [
+        "kempen-02/carousel-jaga/01.png",
+        "kempen-02/carousel-jaga/02.png",
+        "kempen-02/carousel-jaga/03.png",
+        "kempen-02/carousel-jaga/04.png",
+        "kempen-02/carousel-jaga/05.png",
+        "kempen-02/carousel-jaga/06.png",
+        "kempen-02/carousel-jaga/07.png"
+      ],
+      "caption": "kempen-02/captions/3-carousel-jaga.txt"
+    },
+    {
+      "key": "k02-jaga-story",
+      "title": "Story: K02 Carousel Jaga",
+      "type": "story",
+      "at": "2027-01-02 21:00",
+      "media": [
+        "schedule/stories/k02-jaga.png"
+      ]
+    },
+    {
+      "key": "k02-jaga-reel",
+      "title": "Reel: K02 Jaga",
+      "type": "reel",
+      "at": "2027-01-03 20:30",
+      "media": [
+        "schedule/reels/k02-jaga.mp4"
+      ],
+      "caption": "schedule/captions/reel-k02-jaga.txt"
+    },
+    {
+      "key": "k02-jaga-reel-story",
+      "title": "Story: Reel K02 Jaga",
+      "type": "story",
+      "at": "2027-01-03 21:00",
+      "media": [
+        "schedule/reels/k02-jaga.mp4"
+      ]
+    },
+    {
+      "key": "k03-hapak",
+      "title": "K03 Carousel Hapak",
+      "type": "carousel",
+      "at": "2027-01-04 20:30",
+      "media": [
+        "kempen-03/carousel-hapak/01.png",
+        "kempen-03/carousel-hapak/02.png",
+        "kempen-03/carousel-hapak/03.png",
+        "kempen-03/carousel-hapak/04.png",
+        "kempen-03/carousel-hapak/05.png",
+        "kempen-03/carousel-hapak/06.png",
+        "kempen-03/carousel-hapak/07.png"
+      ],
+      "caption": "kempen-03/captions/1-carousel-hapak.txt"
+    },
+    {
+      "key": "k03-hapak-story",
+      "title": "Story: K03 Carousel Hapak",
+      "type": "story",
+      "at": "2027-01-04 21:00",
+      "media": [
+        "schedule/stories/k03-hapak.png"
+      ]
+    },
+    {
+      "key": "k03-kering",
+      "title": "K03 Carousel Kering",
+      "type": "carousel",
+      "at": "2027-01-06 20:30",
+      "media": [
+        "kempen-03/carousel-kering/01.png",
+        "kempen-03/carousel-kering/02.png",
+        "kempen-03/carousel-kering/03.png",
+        "kempen-03/carousel-kering/04.png",
+        "kempen-03/carousel-kering/05.png",
+        "kempen-03/carousel-kering/06.png",
+        "kempen-03/carousel-kering/07.png"
+      ],
+      "caption": "kempen-03/captions/3-carousel-kering.txt"
+    },
+    {
+      "key": "k03-kering-story",
+      "title": "Story: K03 Carousel Kering",
+      "type": "story",
+      "at": "2027-01-06 21:00",
+      "media": [
+        "schedule/stories/k03-kering.png"
+      ]
+    },
+    {
+      "key": "k04-kami",
+      "title": "K04 Carousel Kami",
+      "type": "carousel",
+      "at": "2027-01-07 20:30",
+      "media": [
+        "kempen-04/carousel-kami/01.png",
+        "kempen-04/carousel-kami/02.png",
+        "kempen-04/carousel-kami/03.png",
+        "kempen-04/carousel-kami/04.png",
+        "kempen-04/carousel-kami/05.png",
+        "kempen-04/carousel-kami/06.png",
+        "kempen-04/carousel-kami/07.png"
+      ],
+      "caption": "kempen-04/captions/1-carousel-kami.txt"
+    },
+    {
+      "key": "k04-kami-story",
+      "title": "Story: K04 Carousel Kami",
+      "type": "story",
+      "at": "2027-01-07 21:00",
+      "media": [
+        "schedule/stories/k04-kami.png"
+      ]
+    },
+    {
+      "key": "k04-wangi",
+      "title": "K04 Carousel Wangi",
+      "type": "carousel",
+      "at": "2027-01-11 20:30",
+      "media": [
+        "kempen-04/carousel-wangi/01.png",
+        "kempen-04/carousel-wangi/02.png",
+        "kempen-04/carousel-wangi/03.png",
+        "kempen-04/carousel-wangi/04.png",
+        "kempen-04/carousel-wangi/05.png",
+        "kempen-04/carousel-wangi/06.png",
+        "kempen-04/carousel-wangi/07.png"
+      ],
+      "caption": "kempen-04/captions/2-carousel-wangi.txt"
+    },
+    {
+      "key": "k04-wangi-story",
+      "title": "Story: K04 Carousel Wangi",
+      "type": "story",
+      "at": "2027-01-11 21:00",
+      "media": [
+        "schedule/stories/k04-wangi.png"
+      ]
+    },
+    {
+      "key": "k04-jadual",
+      "title": "K04 Carousel Jadual",
+      "type": "carousel",
+      "at": "2027-01-13 20:30",
+      "media": [
+        "kempen-04/carousel-jadual/01.png",
+        "kempen-04/carousel-jadual/02.png",
+        "kempen-04/carousel-jadual/03.png",
+        "kempen-04/carousel-jadual/04.png",
+        "kempen-04/carousel-jadual/05.png",
+        "kempen-04/carousel-jadual/06.png",
+        "kempen-04/carousel-jadual/07.png"
+      ],
+      "caption": "kempen-04/captions/3-carousel-jadual.txt"
+    },
+    {
+      "key": "k04-jadual-story",
+      "title": "Story: K04 Carousel Jadual",
+      "type": "story",
+      "at": "2027-01-13 21:00",
+      "media": [
+        "schedule/stories/k04-jadual.png"
+      ]
+    },
+    {
+      "key": "k03-banjir",
+      "title": "K03 Carousel Banjir (standby)",
+      "type": "carousel",
+      "at": null,
+      "media": [
+        "kempen-03/carousel-banjir/01.png",
+        "kempen-03/carousel-banjir/02.png",
+        "kempen-03/carousel-banjir/03.png",
+        "kempen-03/carousel-banjir/04.png",
+        "kempen-03/carousel-banjir/05.png",
+        "kempen-03/carousel-banjir/06.png",
+        "kempen-03/carousel-banjir/07.png"
+      ],
+      "caption": "kempen-03/captions/2-carousel-banjir.txt"
+    }
+  ]
+}

@@ -26,7 +26,7 @@ Rebuild: `node social/kempen-04/build.mjs`
 
 | Date | Time | Post |
 |---|---|---|
-| Fri 8 Jan | 20:30 | Carousel Kami (pin it) |
+| Thu 7 Jan | 20:30 | Carousel Kami (pin it) |
 | Mon 11 Jan | 20:30 | Carousel Wangi |
 | Wed 13 Jan | 20:30 | Carousel Jadual |
 

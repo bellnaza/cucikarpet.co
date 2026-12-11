@@ -19,7 +19,7 @@ Rebuild: `node social/kempen-02/build.mjs`
 |---|---|---|
 | Mon 28 Dec | 20:30 | Carousel Dalam (the problem) |
 | Wed 30 Dec | 20:30 | Carousel Alahan (why it matters) |
-| Sat 2 Jan | 10:00 | Carousel Jaga (what to do, and us) |
+| Sat 2 Jan | 20:30 | Carousel Jaga (what to do, and us) |
 
 ## Sources for every health claim
 

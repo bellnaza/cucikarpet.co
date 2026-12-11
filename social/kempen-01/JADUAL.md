@@ -1,5 +1,7 @@
 # Jadual posting · Kempen 01 "Harga ikut ukuran"
 
+> Superseded for posting by `social/schedule/JADUAL.md` (all campaigns, peak times): Carousel Harga moved to Thu 17 Dec.
+
 All times are Malaysia time (MYT). Import `JADUAL.ics` into Google Calendar or Apple
 Calendar: every item gets a 30-minute reminder. To change a date, edit `schedule.py`
 and run `python3 social/kempen-01/schedule.py`.
