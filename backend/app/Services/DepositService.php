@@ -79,7 +79,7 @@ class DepositService
                 // Paid after the hold expired? Bring it back; admin still has to approve it.
                 $order->update(['status' => OrderStatus::Baru, 'cancelled_at' => null, 'cancel_reason' => null]);
                 $order->histories()->create(['status' => OrderStatus::Baru, 'note' => $note]);
-                $this->orders->queueEmail($order, 'diterima');
+                $this->orders->notifyCustomer($order, 'diterima');
                 $this->notifyAdmin($order, 'admin_baru');
             } else {
                 $order->histories()->create(['status' => $order->status, 'note' => $note]);
@@ -152,7 +152,7 @@ class DepositService
             'note' => 'Deposit '.OrderPricing::rm($order->deposit_amount).' dipulangkan',
             'user_id' => $by?->id,
         ]);
-        $this->orders->queueEmail($order, 'dipulangkan');
+        $this->orders->notifyCustomer($order, 'dipulangkan');
 
         return $order;
     }

@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Jobs\SendOrderEmail;
+use App\Jobs\SendOrderWhatsApp;
 use App\Mail\OrderMail;
 use App\Models\Customer;
 use App\Models\EmailLog;
@@ -14,6 +15,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderPhoto;
 use App\Models\User;
+use App\Support\OrderWhatsApp;
 use Illuminate\Support\Facades\DB;
 
 class OrderService
@@ -64,7 +66,7 @@ class OrderService
 
             // Website bookings are announced once the deposit is paid (DepositService).
             if ($notify && $status !== OrderStatus::Deposit) {
-                $this->queueEmail($order, 'diterima');
+                $this->notifyCustomer($order, 'diterima');
             }
 
             return $order->fresh(['customer', 'items']);
@@ -103,7 +105,7 @@ class OrderService
             $order->histories()->create(['status' => $to, 'note' => $note, 'user_id' => $by?->id]);
 
             if ($notify && ($template = $to->emailTemplate())) {
-                $this->queueEmail($order, $template);
+                $this->notifyCustomer($order, $template);
             }
 
             return $order;
@@ -164,6 +166,24 @@ class OrderService
 
             return $this->changeStatus($order->fresh(), OrderStatus::Selesai, $by);
         });
+    }
+
+    /** Tell the customer about an order event: by email (if they gave one) and by WhatsApp (if the hub is set up). */
+    public function notifyCustomer(Order $order, string $template): void
+    {
+        $this->queueEmail($order, $template);
+        $this->queueWhatsApp($order, $template);
+    }
+
+    public function queueWhatsApp(Order $order, string $template): void
+    {
+        if (! app(WhatsAppHub::class)->enabled()) {
+            return;
+        }
+
+        SendOrderWhatsApp::dispatch($order->id, $template)
+            ->delay(OrderWhatsApp::sendAt(now()))
+            ->afterCommit();
     }
 
     /** Queue an order email (to the customer unless $to is given). Returns null when there is no address. */

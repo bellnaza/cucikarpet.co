@@ -13,6 +13,13 @@ return [
     'whatsapp' => env('CK_WHATSAPP', '601174493244'),
     'whatsapp_display' => env('CK_WHATSAPP_DISPLAY', '+60 11-7449 3244'),
 
+    // Automatic WhatsApp to customers, sent from our own number through hub.cucinow.co
+    // (POST /api/integrations/whatsapp/send). Off while the token is empty.
+    'whatsapp_hub' => [
+        'url' => env('CK_WA_HUB_URL', 'https://hub.cucinow.co'),
+        'token' => env('CK_WA_HUB_TOKEN'),
+    ],
+
     'areas' => ['Kuala Lumpur', 'Selangor', 'Luar kawasan'],
 
     'slots' => ['Pagi (9–12)', 'Petang (2–5)', 'Malam (8–10)'],
