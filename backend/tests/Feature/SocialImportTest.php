@@ -3,9 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\SocialPostStatus;
+use App\Enums\UserRole;
+use App\Filament\Admin\Resources\SocialPostResource\Pages\ListSocialPosts;
 use App\Models\SocialPost;
+use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 
 class SocialImportTest extends CkTestCase
 {
@@ -81,6 +85,33 @@ class SocialImportTest extends CkTestCase
         ]);
 
         $this->artisan('social:import', ['manifest' => $path, '--schedule' => true])->assertFailed();
+
+        $this->assertSame(0, SocialPost::count());
+    }
+
+    public function test_the_admin_button_imports_the_calendar(): void
+    {
+        $path = $this->manifest([$this->carousel('Dari butang', now()->addDay()->format('Y-m-d H:i'))]);
+        config(['cucikarpet.social_manifest' => $path]);
+        $this->actingAs($this->user(UserRole::Admin));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(ListSocialPosts::class)
+            ->callAction('importSchedule', data: ['schedule' => true])
+            ->assertNotified('Jadual diimport');
+
+        $this->assertSame(SocialPostStatus::Scheduled, SocialPost::where('title', 'Dari butang')->first()->status);
+    }
+
+    public function test_the_admin_button_says_when_the_calendar_is_not_deployed(): void
+    {
+        config(['cucikarpet.social_manifest' => $this->dir.'/missing.json']);
+        $this->actingAs($this->user(UserRole::Admin));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(ListSocialPosts::class)
+            ->callAction('importSchedule', data: ['schedule' => true])
+            ->assertNotified('Fail jadual tiada');
 
         $this->assertSame(0, SocialPost::count());
     }

@@ -13,6 +13,10 @@ return [
     'whatsapp' => env('CK_WHATSAPP', '601174493244'),
     'whatsapp_display' => env('CK_WHATSAPP_DISPLAY', '+60 11-7449 3244'),
 
+    // The content calendar loaded by Admin › Instagram › "Import jadual" (and `php artisan social:import`).
+    // Default: the cPanel git clone next to the app (~/repositories/cucikarpet.co, see deploy/cpanel-deploy.sh).
+    'social_manifest' => env('CK_SOCIAL_MANIFEST', dirname(base_path()).'/repositories/cucikarpet.co/social/schedule/posts.json'),
+
     // Automatic WhatsApp to customers, sent from our own number through hub.cucinow.co
     // (POST /api/integrations/whatsapp/send). Off while the token is empty.
     'whatsapp_hub' => [
