@@ -72,23 +72,60 @@ class DepositService
             ]);
 
             $order = Order::whereKey($payment->order_id)->lockForUpdate()->first();
-            $order->update(['deposit_status' => DepositStatus::Paid, 'deposit_paid_at' => now()]);
-            $note = 'Deposit '.OrderPricing::rm($payment->amount).' dibayar · SecurePay '.$payment->reference;
-
-            if (in_array($order->status, [OrderStatus::Deposit, OrderStatus::Batal], true)) {
-                // Paid after the hold expired? Bring it back; admin still has to approve it.
-                $order->update(['status' => OrderStatus::Baru, 'cancelled_at' => null, 'cancel_reason' => null]);
-                $order->histories()->create(['status' => OrderStatus::Baru, 'note' => $note]);
-                $this->orders->notifyCustomer($order, 'diterima');
-                $this->notifyAdmin($order, 'admin_baru');
-            } else {
-                $order->histories()->create(['status' => $order->status, 'note' => $note]);
-            }
+            $this->markDepositPaid($order, 'Deposit '.OrderPricing::rm($payment->amount).' dibayar · SecurePay '.$payment->reference);
 
             return true;
         });
 
         return $became || $payment->fresh()->status === 'paid';
+    }
+
+    /**
+     * The admin has checked a DuitNow QR / bank transfer receipt: record it as a paid deposit,
+     * with the same effect on the order as a SecurePay payment. $amount is what actually arrived.
+     */
+    public function confirmManually(Order $order, float $amount, string $method, ?string $reference = null, ?User $by = null): Order
+    {
+        if (! $order->canConfirmDepositManually()) {
+            throw new \DomainException('Tiada deposit menunggu untuk order ini.');
+        }
+        $amount = round($amount, 2);
+        if ($amount <= 0) {
+            throw new \DomainException('Jumlah deposit mesti lebih daripada RM0.');
+        }
+
+        DB::transaction(function () use ($order, $amount, $method, $reference, $by) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            $payment = $order->payments()->create([
+                'gateway' => 'manual', 'kind' => 'deposit', 'status' => 'paid', 'paid_at' => now(),
+                'reference' => $order->number.'-M'.($order->payments()->count() + 1),
+                'amount' => $amount, 'gateway_payment_id' => $reference ? mb_substr($reference, 0, 64) : null,
+                'payload' => ['method' => $method, 'confirmed_by' => $by?->id],
+            ]);
+            $order->update(['deposit_amount' => $amount]);
+            $this->markDepositPaid($order, 'Deposit '.OrderPricing::rm($amount).' disahkan manual · '.$method
+                .($reference ? ' · ruj. '.$reference : '').' · '.$payment->reference, $by);
+        });
+
+        return $order->refresh();
+    }
+
+    /** Inside a transaction, with the order locked: the deposit is in. */
+    private function markDepositPaid(Order $order, string $note, ?User $by = null): void
+    {
+        $order->update(['deposit_status' => DepositStatus::Paid, 'deposit_paid_at' => now()]);
+
+        if (in_array($order->status, [OrderStatus::Deposit, OrderStatus::Batal], true)) {
+            // Paid after the hold expired? Bring it back; admin still has to approve it.
+            $order->update(['status' => OrderStatus::Baru, 'cancelled_at' => null, 'cancel_reason' => null]);
+            $order->histories()->create(['status' => OrderStatus::Baru, 'note' => $note, 'user_id' => $by?->id]);
+            $this->orders->notifyCustomer($order, 'diterima');
+            if (! $by) {
+                $this->notifyAdmin($order, 'admin_baru');
+            }
+        } else {
+            $order->histories()->create(['status' => $order->status, 'note' => $note, 'user_id' => $by?->id]);
+        }
     }
 
     /** Order statuses where the admin can ask for a deposit (keyed-in orders, before the rugs are collected). */

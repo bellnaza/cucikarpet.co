@@ -117,6 +117,16 @@ class Order extends Model
             && $this->status !== OrderStatus::Batal;
     }
 
+    /**
+     * The admin can mark the deposit paid after checking a DuitNow QR / bank transfer receipt:
+     * while it is awaited, or on a website booking cancelled only because the deposit came late.
+     */
+    public function canConfirmDepositManually(): bool
+    {
+        return $this->awaitsDeposit() || ($this->status === OrderStatus::Batal && $this->deposit_status === DepositStatus::None
+            && (float) $this->deposit_amount > 0 && $this->cancel_reason === 'Deposit tidak dibayar');
+    }
+
     /** Deposit already paid online, counted towards the total. */
     public function depositCredit(): float
     {

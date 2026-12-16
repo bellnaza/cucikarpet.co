@@ -68,6 +68,11 @@ main{padding-block:28px 56px;display:grid;gap:16px}
 .note.bad{background:var(--bad-bg);color:var(--bad-fg)}
 .note ul{margin:4px 0 0;padding-left:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 1rem var(--f-display);border-radius:12px;padding:12px 20px;border:0;cursor:pointer;text-decoration:none;background:var(--brand);color:var(--on-brand);justify-self:start}
+.manual{border:1.5px solid var(--line, rgba(127,127,127,.35));border-radius:12px;padding:12px 14px}
+.manual summary{cursor:pointer;font-weight:600}
+.manual ol{margin:10px 0;padding-left:20px;display:grid;gap:4px}
+.manual img{display:block;width:min(240px,100%);height:auto;border-radius:12px;margin:10px 0}
+.manual .acct{margin:8px 0 12px;line-height:1.5}
 .btn.ghost{background:transparent;color:var(--bad-fg);border:1.5px solid currentColor}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;counter-reset:s}
 .steps li{display:grid;gap:6px;font-size:.8rem;color:var(--muted);text-align:center}
@@ -154,6 +159,28 @@ details[open] summary{margin-bottom:10px}
         <button class="btn" type="submit"><span class="ms">Bayar deposit {{ $rm($order->deposit_amount) }}</span><span class="en">Pay {{ $rm($order->deposit_amount) }} deposit</span></button>
         <p class="small muted" style="margin-top:6px">FPX online banking · SecurePay</p>
       </form>
+      @php
+        $md = config('cucikarpet.manual_deposit');
+        $qr = filled($md['qr'] ?? null) && is_file(public_path($md['qr'])) ? asset($md['qr']) : null;
+      @endphp
+      @if ($qr || filled($md['account'] ?? null))
+        <details class="manual">
+          <summary><span class="ms">Tak boleh guna FPX? Bayar dengan DuitNow QR atau pindahan bank</span><span class="en">Can't use FPX? Pay by DuitNow QR or bank transfer</span></summary>
+          <ol>
+            <li><span class="ms">Imbas QR dengan app bank atau e-wallet anda, atau pindah ke akaun di bawah. Jumlah:</span><span class="en">Scan the QR with your bank or e-wallet app, or transfer to the account below. Amount:</span> <b>{{ $rm($order->deposit_amount) }}</b></li>
+            <li><span class="ms">Tulis rujukan:</span><span class="en">Use the reference:</span> <b>{{ $order->number }}</b></li>
+            <li><span class="ms">WhatsApp resit kepada kami. Kami sahkan deposit secepat mungkin.</span><span class="en">WhatsApp us the receipt. We confirm the deposit as soon as we can.</span></li>
+          </ol>
+          @if ($qr)<img src="{{ $qr }}" alt="DuitNow QR" width="240" loading="lazy">@endif
+          @if (filled($md['account'] ?? null))
+            <p class="acct">{{ $md['bank'] }}<br><b>{{ $md['account'] }}</b><br>{{ $md['holder'] }}</p>
+          @endif
+          @if ($order->status === OrderStatus::Deposit)
+            <p class="small"><span class="ms">Hantar resit sebelum {{ $order->created_at->addMinutes(config('cucikarpet.deposit_hold_minutes'))->format('g:i a') }} supaya slot anda kekal.</span><span class="en">Send the receipt before {{ $order->created_at->addMinutes(config('cucikarpet.deposit_hold_minutes'))->format('g:i a') }} to keep your slot.</span></p>
+          @endif
+          <a class="btn" href="{{ route('whatsapp', ['text' => 'Salam, ini resit deposit '.$rm($order->deposit_amount).' untuk order '.$order->number]) }}" target="_blank" rel="noopener"><span class="ms">Hantar resit melalui WhatsApp</span><span class="en">Send the receipt on WhatsApp</span></a>
+        </details>
+      @endif
     @elseif ($order->status === OrderStatus::Batal)
       <div class="note bad">
         <span class="ms">Tempahan ini telah dibatalkan{{ $order->cancel_reason ? ' ('.$order->cancel_reason.')' : '' }}.</span><span class="en">This booking was cancelled.</span>

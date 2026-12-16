@@ -155,6 +155,31 @@ class OrderActions
             });
     }
 
+    /** After checking a DuitNow QR / bank transfer receipt the customer sent on WhatsApp. */
+    public static function confirmDeposit(string $class = PageAction::class)
+    {
+        return $class::make('confirmDeposit')
+            ->label('Sahkan deposit manual')
+            ->icon('heroicon-o-check-badge')
+            ->color('success')
+            ->visible(fn (Order $record) => $record->canConfirmDepositManually())
+            ->modalHeading(fn (Order $record) => 'Sahkan deposit '.$record->number)
+            ->modalDescription('Semak resit dahulu: nama penerima, jumlah dan tarikh mesti betul, dan wang sudah masuk ke akaun. Deposit akan ditanda dibayar dan ditolak daripada jumlah akhir.')
+            ->fillForm(fn (Order $record) => ['amount' => (float) $record->deposit_amount, 'method' => 'DuitNow QR'])
+            ->form([
+                Forms\Components\TextInput::make('amount')->label('Jumlah diterima (RM)')->prefix('RM')->numeric()->minValue(0.01)
+                    ->maxValue(fn (Order $record) => max(0.01, (float) $record->total))->required(),
+                Forms\Components\Select::make('method')->label('Kaedah')->required()
+                    ->options(['DuitNow QR' => 'DuitNow QR', 'Pindahan bank' => 'Pindahan bank']),
+                Forms\Components\TextInput::make('reference')->label('No. rujukan resit (pilihan)')->maxLength(64),
+            ])
+            ->modalSubmitActionLabel('Sahkan deposit')
+            ->action(function (Order $record, array $data) {
+                $order = app(DepositService::class)->confirmManually($record, (float) $data['amount'], $data['method'], $data['reference'] ?? null, auth()->user());
+                Notification::make()->success()->title($order->number.': deposit '.OrderPricing::rm($order->deposit_amount).' disahkan')->send();
+            });
+    }
+
     /** The amount already asked for, or the deposit percentage of the estimate. */
     private static function suggestedDeposit(Order $order): float
     {

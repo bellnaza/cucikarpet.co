@@ -38,6 +38,16 @@ return [
     // 0 = no deposit. (Replaces the old fixed CK_DEPOSIT amount.)
     'deposit_percent' => (float) env('CK_DEPOSIT_PERCENT', 40),
 
+    // Deposit by DuitNow QR or bank transfer, for customers who can't use FPX: shown on the tracking
+    // page next to the FPX button; the admin confirms it after checking the receipt. Hidden while
+    // there is neither a QR image (path under public/) nor an account number.
+    'manual_deposit' => [
+        'qr' => env('CK_DUITNOW_QR', 'assets/duitnow-qr.png'),
+        'bank' => env('CK_BANK_NAME'),
+        'account' => env('CK_BANK_ACCOUNT'),
+        'holder' => env('CK_BANK_HOLDER'),
+    ],
+
     // Minutes an unpaid booking holds its slot before it is cancelled.
     'deposit_hold_minutes' => (int) env('CK_DEPOSIT_HOLD_MINUTES', 60),
 

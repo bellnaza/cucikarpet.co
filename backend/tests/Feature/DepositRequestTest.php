@@ -94,6 +94,53 @@ class DepositRequestTest extends CkTestCase
         $deposits->request($order->fresh(), 50);
     }
 
+    public function test_the_tracking_page_offers_duitnow_qr_and_the_admin_confirms_it(): void
+    {
+        config(['cucikarpet.manual_deposit' => ['qr' => 'assets/duitnow-qr.png', 'bank' => 'Maybank', 'account' => '5622 0971 9358', 'holder' => 'Contoh Sdn Bhd']]);
+        $order = app(DepositService::class)->request($this->adminOrder(), 69.12);
+
+        $this->get($order->trackingUrl())->assertOk()
+            ->assertSee('Bayar dengan DuitNow QR')->assertSee('duitnow-qr.png')->assertSee('5622 0971 9358')->assertSee($order->number);
+
+        $this->asAdmin();
+        Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
+            ->mountAction('confirmDeposit')
+            ->assertActionDataSet(['amount' => 69.12, 'method' => 'DuitNow QR'])
+            ->setActionData(['reference' => 'MBB123'])
+            ->callMountedAction()
+            ->assertNotified($order->number.': deposit RM69.12 disahkan');
+
+        $order->refresh();
+        $this->assertSame(DepositStatus::Paid, $order->deposit_status);
+        $this->assertFalse($order->canConfirmDepositManually());
+        $this->assertSame('manual', $order->payments()->sole()->gateway);
+        $this->assertEquals(172.80 - 69.12, $order->balanceDue());
+    }
+
+    public function test_a_late_manual_deposit_brings_back_a_booking_the_hold_timer_cancelled(): void
+    {
+        $order = app(OrderService::class)->create($this->customer(), [$this->carpet('standard', 6, 9)],
+            ['pickup_date' => today()->addDays(2)->toDateString(), 'pickup_slot' => 'Pagi (9–12)', 'deposit' => 69.12]);
+        Http::fake(['sandbox.securepay.my/*' => Http::response(['payment_status' => false])]);
+        Carbon::setTestNow(now()->addHours(2));
+        app(DepositService::class)->expireUnpaid();
+        $this->assertSame(OrderStatus::Batal, $order->fresh()->status);
+
+        $order = app(DepositService::class)->confirmManually($order->fresh(), 69.12, 'Pindahan bank');
+        $this->assertSame(OrderStatus::Baru, $order->status);
+        $this->assertSame(DepositStatus::Paid, $order->deposit_status);
+    }
+
+    public function test_the_qr_option_is_hidden_without_a_qr_or_an_account(): void
+    {
+        config(['cucikarpet.manual_deposit' => ['qr' => 'assets/missing.png', 'bank' => null, 'account' => null, 'holder' => null]]);
+        $order = app(DepositService::class)->request($this->adminOrder(), 69.12);
+
+        $this->get($order->trackingUrl())->assertOk()->assertDontSee('Bayar dengan DuitNow QR');
+        $this->expectException(\DomainException::class);
+        app(DepositService::class)->confirmManually($order, 0, 'DuitNow QR');
+    }
+
     public function test_the_admin_button_suggests_the_percentage_and_can_send_it_by_whatsapp(): void
     {
         config(['cucikarpet.whatsapp_hub.token' => 'hub-token']);
