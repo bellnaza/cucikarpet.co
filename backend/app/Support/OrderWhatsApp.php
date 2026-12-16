@@ -19,7 +19,15 @@ class OrderWhatsApp
      */
     public static function sendAt(Carbon $now): ?Carbon
     {
-        // TODO(human): decide the quiet hours for automatic WhatsApp to customers.
+        // Quiet hours 10pm–8am: nothing reaches a customer's phone at night; it goes at 8am instead.
+        $now = $now->copy()->timezone('Asia/Kuala_Lumpur');
+        if ($now->hour < 8) {
+            return $now->copy()->setTime(8, 0);             // after midnight: 8am today
+        }
+        if ($now->hour >= 22) {
+            return $now->copy()->addDay()->setTime(8, 0);   // late evening: 8am tomorrow
+        }
+
         return null;
     }
 

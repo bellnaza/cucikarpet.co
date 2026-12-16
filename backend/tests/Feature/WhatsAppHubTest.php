@@ -96,4 +96,17 @@ class WhatsAppHubTest extends CkTestCase
         $this->assertNull(OrderWhatsApp::text($order, 'admin_baru'));
         $this->assertStringContainsString('RM172.80', OrderWhatsApp::text($order, 'hantar'));
     }
+
+    public function test_quiet_hours_hold_messages_from_10pm_until_8am(): void
+    {
+        $at = fn (string $t) => \App\Support\OrderWhatsApp::sendAt(\Illuminate\Support\Carbon::parse($t, 'Asia/Kuala_Lumpur'))?->format('Y-m-d H:i');
+
+        $this->assertNull($at('2026-12-18 08:00'));
+        $this->assertNull($at('2026-12-18 21:59'));
+        $this->assertSame('2026-12-19 08:00', $at('2026-12-18 22:00'));
+        $this->assertSame('2026-12-19 08:00', $at('2026-12-18 23:45'));
+        $this->assertSame('2026-12-18 08:00', $at('2026-12-18 00:10'));
+        $this->assertSame('2026-12-18 08:00', $at('2026-12-18 07:59'));
+        $this->assertSame('2027-01-01 08:00', $at('2026-12-31 23:00')); // over the new year
+    }
 }
