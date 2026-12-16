@@ -139,11 +139,16 @@ details[open] summary{margin-bottom:10px}
     </div>
     <p class="muted small"><span class="ms">Salam</span><span class="en">Hi</span> {{ $order->customer->name }}</p>
 
-    @if ($order->status === OrderStatus::Deposit)
+    @if ($order->awaitsDeposit())
       <div class="note warn">
         <b><span class="ms">Bayar deposit {{ $rm($order->deposit_amount) }} untuk menempah slot ini.</span><span class="en">Pay the {{ $rm($order->deposit_amount) }} deposit to hold this slot.</span></b><br>
+        @if ($order->status === OrderStatus::Deposit)
         <span class="ms">Slot disimpan sehingga {{ $order->created_at->addMinutes(config('cucikarpet.deposit_hold_minutes'))->format('g:i a') }}. Deposit ditolak daripada jumlah akhir.</span>
         <span class="en">The slot is held until {{ $order->created_at->addMinutes(config('cucikarpet.deposit_hold_minutes'))->format('g:i a') }}. The deposit comes off your final bill.</span>
+        @else
+        <span class="ms">Deposit ditolak daripada jumlah akhir. Baki dibayar semasa hantar.</span>
+        <span class="en">The deposit comes off your final bill. Pay the balance on delivery.</span>
+        @endif
       </div>
       <form method="post" action="{{ route('track.pay', $order->tracking_token) }}">@csrf
         <button class="btn" type="submit"><span class="ms">Bayar deposit {{ $rm($order->deposit_amount) }}</span><span class="en">Pay {{ $rm($order->deposit_amount) }} deposit</span></button>

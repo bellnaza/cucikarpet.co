@@ -107,6 +107,16 @@ class Order extends Model
         return $this->payment_status === PaymentStatus::Paid;
     }
 
+    /**
+     * A deposit is waiting to be paid online: a website booking holding its slot (status Deposit),
+     * or a deposit the admin asked for on an order keyed in from WhatsApp (status unchanged).
+     */
+    public function awaitsDeposit(): bool
+    {
+        return $this->deposit_status === DepositStatus::Pending && (float) $this->deposit_amount > 0
+            && $this->status !== OrderStatus::Batal;
+    }
+
     /** Deposit already paid online, counted towards the total. */
     public function depositCredit(): float
     {

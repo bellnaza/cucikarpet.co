@@ -45,6 +45,9 @@ class OrderWhatsApp
                 ."\n\nSetiap karpet akan dipasang tag {$order->number}-01, -02 dan seterusnya.",
             'hantar' => "Karpet anda dah bersih dan *sedang dihantar hari ini* ({$order->number})."
                 .($order->isPaid() ? '' : "\n\nPerlu dibayar: *{$rm($order->balanceDue())}*\nTunai, DuitNow QR atau pindahan bank."),
+            'deposit' => "Terima kasih kerana tempah dengan kami. Untuk sahkan tempahan *{$order->number}*"
+                .($pickup ? " (pickup {$pickup})" : '').", sila bayar deposit *{$rm($order->deposit_amount)}* melalui FPX di sini:\n{$track}"
+                ."\n\nDeposit ditolak daripada jumlah akhir, dan baki dibayar semasa kami hantar karpet.",
             'selesai' => "Terima kasih kerana guna cucikarpet.co! Tempahan *{$order->number}* selesai.\n\nResit dan status: {$track}",
             'batal' => "Tempahan *{$order->number}* telah dibatalkan."
                 .match ($order->deposit_status) {

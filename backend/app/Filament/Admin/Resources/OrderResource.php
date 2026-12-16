@@ -169,6 +169,7 @@ class OrderResource extends Resource
                 Tables\Actions\ActionGroup::make([
                     OrderActions::next(Tables\Actions\Action::class),
                     OrderActions::markPaid(Tables\Actions\Action::class),
+                    OrderActions::requestDeposit(Tables\Actions\Action::class),
                     OrderActions::markRefunded(Tables\Actions\Action::class),
                     OrderActions::whatsapp(Tables\Actions\Action::class),
                     Tables\Actions\EditAction::make(),

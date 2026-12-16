@@ -175,13 +175,13 @@ class OrderService
         $this->queueWhatsApp($order, $template);
     }
 
-    public function queueWhatsApp(Order $order, string $template): void
+    public function queueWhatsApp(Order $order, string $template, string $key = ''): void
     {
         if (! app(WhatsAppHub::class)->enabled()) {
             return;
         }
 
-        SendOrderWhatsApp::dispatch($order->id, $template)
+        SendOrderWhatsApp::dispatch($order->id, $template, $key)
             ->delay(OrderWhatsApp::sendAt(now()))
             ->afterCommit();
     }

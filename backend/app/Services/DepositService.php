@@ -54,7 +54,7 @@ class DepositService
 
             return false;
         }
-        if ($status['amount'] + 0.001 < (float) $payment->amount) {
+        if ((float) $payment->amount > $status['amount'] + 0.001) {
             Log::error('SecurePay paid amount is less than the deposit', ['reference' => $payment->reference, 'amount' => $status['amount']]);
             $payment->update(['status' => 'mismatch', 'payload' => $status['raw']]);
 
@@ -89,6 +89,41 @@ class DepositService
         });
 
         return $became || $payment->fresh()->status === 'paid';
+    }
+
+    /** Order statuses where the admin can ask for a deposit (keyed-in orders, before the rugs are collected). */
+    public const REQUESTABLE = [OrderStatus::Baru, OrderStatus::Disahkan, OrderStatus::Pickup];
+
+    public function canRequest(Order $order): bool
+    {
+        return in_array($order->status, self::REQUESTABLE, true) && ! $order->isPaid()
+            && in_array($order->deposit_status, [DepositStatus::None, DepositStatus::Pending], true);
+    }
+
+    /**
+     * Ask for a deposit on an order keyed in by the admin (e.g. a WhatsApp lead): the customer pays it
+     * from the tracking page, through the same SecurePay flow as website bookings. The order keeps its
+     * status, so expireUnpaid() never cancels it. An amount of 0 withdraws the request.
+     */
+    public function request(Order $order, float $amount, ?User $by = null): Order
+    {
+        if (! $this->canRequest($order)) {
+            throw new \DomainException('Deposit tidak boleh diminta untuk order ini.');
+        }
+        $amount = round(max(0, $amount), 2);
+
+        DB::transaction(function () use ($order, $amount, $by) {
+            $order->update([
+                'deposit_amount' => $amount,
+                'deposit_status' => $amount > 0 ? DepositStatus::Pending : DepositStatus::None,
+            ]);
+            $order->histories()->create([
+                'status' => $order->status, 'user_id' => $by?->id,
+                'note' => $amount > 0 ? 'Deposit '.OrderPricing::rm($amount).' diminta' : 'Permintaan deposit dibatalkan',
+            ]);
+        });
+
+        return $order->refresh();
     }
 
     /** Cancel website bookings whose deposit was never paid, freeing their slot. */

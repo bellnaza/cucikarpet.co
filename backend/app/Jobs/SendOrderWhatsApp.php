@@ -20,7 +20,8 @@ class SendOrderWhatsApp implements ShouldQueue
     /** A line that is offline waits for someone to rescan its QR, so later retries wait longer. */
     public array $backoff = [60, 300, 900, 3600];
 
-    public function __construct(public int $orderId, public string $template) {}
+    /** $key makes a repeat of the same template a new message (e.g. a deposit link sent again with a new amount). */
+    public function __construct(public int $orderId, public string $template, public string $key = '') {}
 
     public function handle(WhatsAppHub $hub): void
     {
@@ -36,7 +37,7 @@ class SendOrderWhatsApp implements ShouldQueue
 
         try {
             // Same ref on every retry, so a retry after a lost response never sends twice.
-            $hub->send($phone, $text, $order->customer->name, "order:{$order->number}:{$this->template}");
+            $hub->send($phone, $text, $order->customer->name, "order:{$order->number}:{$this->template}".($this->key !== '' ? ":{$this->key}" : ''));
         } catch (WhatsAppHubException $e) {
             Log::warning("WhatsApp {$this->template} for {$order->number} not sent: {$e->getMessage()}");
             if (! $e->retryable) {

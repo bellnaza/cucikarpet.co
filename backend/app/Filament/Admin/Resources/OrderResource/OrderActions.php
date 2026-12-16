@@ -6,11 +6,14 @@ use App\Enums\DepositStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Order;
-use App\Services\OrderPricing;
 use App\Services\DepositService;
+use App\Services\OrderPricing;
 use App\Services\OrderService;
+use App\Services\WhatsAppHub;
+use App\Support\OrderWhatsApp;
 use Filament\Actions\Action as PageAction;
 use Filament\Forms;
+use Filament\Notifications\Actions\Action as NotificationAction;
 use Filament\Notifications\Notification;
 
 /**
@@ -99,6 +102,50 @@ class OrderActions
             ->action(function (Order $record) {
                 app(DepositService::class)->markRefunded($record, auth()->user());
                 Notification::make()->title($record->number.': deposit ditanda dipulangkan')->success()->send();
+            });
+    }
+
+    /** For orders keyed in from a WhatsApp lead: ask for the deposit and send the payment link. */
+    public static function requestDeposit(string $class = PageAction::class)
+    {
+        return $class::make('requestDeposit')
+            ->label(fn (Order $record) => $record->deposit_status === DepositStatus::Pending ? 'Pautan deposit' : 'Minta deposit')
+            ->icon('heroicon-o-credit-card')
+            ->color('warning')
+            ->visible(fn (Order $record) => app(DepositService::class)->canRequest($record))
+            ->modalHeading(fn (Order $record) => 'Deposit untuk '.$record->number)
+            ->modalDescription(fn (Order $record) => 'Anggaran '.OrderPricing::rm($record->total).'. Pelanggan bayar melalui FPX di halaman semak order, dan deposit ditanda dibayar secara automatik.')
+            ->fillForm(fn (Order $record) => [
+                'amount' => $record->deposit_status === DepositStatus::Pending ? (float) $record->deposit_amount : OrderPricing::depositFor((float) $record->total),
+                'send' => app(WhatsAppHub::class)->enabled(),
+            ])
+            ->form([
+                Forms\Components\TextInput::make('amount')->label('Deposit (RM)')->numeric()->minValue(0)->maxValue(fn (Order $record) => max(0, (float) $record->total))
+                    ->required()->helperText((float) config('cucikarpet.deposit_percent').'% daripada anggaran. Isi 0 untuk batalkan permintaan.'),
+                Forms\Components\Toggle::make('send')->label('Hantar WhatsApp automatik dari nombor cucikarpet')
+                    ->visible(fn () => app(WhatsAppHub::class)->enabled()),
+            ])
+            ->modalSubmitActionLabel('Simpan')
+            ->action(function (Order $record, array $data) {
+                $order = app(DepositService::class)->request($record, (float) $data['amount'], auth()->user());
+                if (! $order->awaitsDeposit()) {
+                    Notification::make()->title($order->number.': permintaan deposit dibatalkan')->success()->send();
+
+                    return;
+                }
+                if ($data['send'] ?? false) {
+                    app(OrderService::class)->queueWhatsApp($order, 'deposit', (string) round($order->deposit_amount * 100));
+                }
+                $text = OrderWhatsApp::text($order, 'deposit');
+                Notification::make()->success()->persistent()
+                    ->title($order->number.': deposit '.OrderPricing::rm($order->deposit_amount).' diminta')
+                    ->body(($data['send'] ?? false) ? 'Pautan bayaran sedang dihantar melalui WhatsApp.' : 'Hantar pautan bayaran kepada pelanggan melalui WhatsApp.')
+                    ->actions([
+                        NotificationAction::make('wa')->label('Buka WhatsApp dengan mesej')->button()
+                            ->url('https://wa.me/'.$order->customer->whatsappNumber().'?text='.rawurlencode($text), shouldOpenInNewTab: true),
+                        NotificationAction::make('link')->label('Buka halaman bayaran')->link()
+                            ->url($order->trackingUrl(), shouldOpenInNewTab: true),
+                    ])->send();
             });
     }
 

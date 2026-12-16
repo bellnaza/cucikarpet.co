@@ -50,7 +50,7 @@ class TrackingController extends Controller
     public function pay(string $token, DepositService $deposits): RedirectResponse
     {
         $order = Order::where('tracking_token', $token)->firstOrFail();
-        if ($order->status !== OrderStatus::Deposit) {
+        if (! $order->awaitsDeposit()) {
             return redirect()->route('track.show', $token);
         }
 
