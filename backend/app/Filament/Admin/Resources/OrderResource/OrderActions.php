@@ -116,12 +116,18 @@ class OrderActions
             ->modalHeading(fn (Order $record) => 'Deposit untuk '.$record->number)
             ->modalDescription(fn (Order $record) => 'Anggaran '.OrderPricing::rm($record->total).'. Pelanggan bayar melalui FPX di halaman semak order, dan deposit ditanda dibayar secara automatik.')
             ->fillForm(fn (Order $record) => [
-                'amount' => $record->deposit_status === DepositStatus::Pending ? (float) $record->deposit_amount : OrderPricing::depositFor((float) $record->total),
+                'amount' => self::suggestedDeposit($record),
                 'send' => app(WhatsAppHub::class)->enabled(),
             ])
             ->form([
                 Forms\Components\TextInput::make('amount')->label('Deposit (RM)')->numeric()->minValue(0)->maxValue(fn (Order $record) => max(0, (float) $record->total))
-                    ->required()->helperText((float) config('cucikarpet.deposit_percent').'% daripada anggaran. Isi 0 untuk batalkan permintaan.'),
+                    ->required()->prefix('RM')
+                    ->default(fn (Order $record) => self::suggestedDeposit($record))
+                    ->placeholder(fn (Order $record) => number_format(OrderPricing::depositFor((float) $record->total), 2, '.', ''))
+                    ->hintAction(Forms\Components\Actions\Action::make('usePercent')
+                        ->label(fn (Order $record) => 'Isi '.(float) config('cucikarpet.deposit_percent').'% ('.OrderPricing::rm(OrderPricing::depositFor((float) $record->total)).')')
+                        ->action(fn (Forms\Set $set, Order $record) => $set('amount', OrderPricing::depositFor((float) $record->total))))
+                    ->helperText(fn (Order $record) => (float) config('cucikarpet.deposit_percent').'% daripada anggaran '.OrderPricing::rm($record->total).'. Isi 0 untuk batalkan permintaan.'),
                 Forms\Components\Toggle::make('send')->label('Hantar WhatsApp automatik dari nombor cucikarpet')
                     ->visible(fn () => app(WhatsAppHub::class)->enabled()),
             ])
@@ -147,6 +153,14 @@ class OrderActions
                             ->url($order->trackingUrl(), shouldOpenInNewTab: true),
                     ])->send();
             });
+    }
+
+    /** The amount already asked for, or the deposit percentage of the estimate. */
+    private static function suggestedDeposit(Order $order): float
+    {
+        $asked = $order->deposit_status === DepositStatus::Pending ? (float) $order->deposit_amount : 0.0;
+
+        return $asked > 0 ? $asked : OrderPricing::depositFor((float) $order->total);
     }
 
     public static function whatsapp(string $class = PageAction::class)
