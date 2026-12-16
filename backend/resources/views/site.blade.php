@@ -497,7 +497,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
         <label class="f" for="b-slot"><span>Slot</span><select id="b-slot" name="pickup_slot" required data-url="{{ route('booking.slots') }}">@foreach (config('cucikarpet.slots') as $sl)<option value="{{ $sl }}" @selected(old('pickup_slot') === $sl)>{{ $sl }}</option>@endforeach</select><small id="slotnote" style="color:var(--muted)"></small></label>
         <label class="f full" for="b-notes"><span><span class="ms">Nota (pilihan)</span><span class="en">Notes (optional)</span></span><textarea id="b-notes" name="notes" maxlength="500" placeholder="">{{ old('notes') }}</textarea></label>
       </div>
-      <button type="submit" class="btn btn-go" style="justify-self:start"><span class="ms">Teruskan &amp; bayar deposit {{ (float) $depositPercent }}%</span><span class="en">Continue &amp; pay the {{ (float) $depositPercent }}% deposit</span></button>
+      <button type="submit" class="btn btn-go" style="justify-self:start;margin:1rem 0 .75rem"><span class="ms">Teruskan &amp; bayar deposit {{ (float) $depositPercent }}%</span><span class="en">Continue &amp; pay the {{ (float) $depositPercent }}% deposit</span></button>
       <p class="small" style="color:var(--muted);font-size:.85rem"><span class="ms">Harga muktamad selepas karpet diukur semasa pickup. Baki dibayar semasa hantar. Batal sekurang-kurangnya {{ config('cucikarpet.refund_cutoff_hours') }} jam sebelum pickup untuk dapatkan semula deposit.</span><span class="en">Final price is confirmed after measuring at pickup. Pay the balance on delivery. Cancel at least {{ config('cucikarpet.refund_cutoff_hours') }} hours before pickup to get the deposit back.</span></p>
     </form>
 
