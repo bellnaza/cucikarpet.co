@@ -2,13 +2,10 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use App\Services\OrderService;
 
-class GtmTest extends TestCase
+class GtmTest extends CkTestCase
 {
-    use RefreshDatabase;
-
     public function test_home_page_loads_gtm_in_production(): void
     {
         $this->app['env'] = 'production';
@@ -30,5 +27,20 @@ class GtmTest extends TestCase
         config(['cucikarpet.gtm_id' => '']);
 
         $this->get('/')->assertOk()->assertDontSee('googletagmanager.com', false);
+    }
+
+    public function test_the_tracking_page_loads_gtm_without_its_secret_token(): void
+    {
+        $this->app['env'] = 'production';
+        $order = app(OrderService::class)->create($this->customer(), [$this->carpet('standard', 6, 9)], []);
+
+        $html = $this->get($order->trackingUrl())->assertOk()
+            ->assertSee('googletagmanager.com/gtm.js', false)
+            ->assertSee('<meta name="referrer" content="strict-origin">', false)
+            ->getContent();
+
+        preg_match_all('#<script>(.*?)</script>#s', $html, $scripts);
+        $this->assertStringContainsString('"page_location":'.json_encode(route('track.form')), implode($scripts[1]));
+        $this->assertStringNotContainsString($order->tracking_token, implode($scripts[1]));
     }
 }

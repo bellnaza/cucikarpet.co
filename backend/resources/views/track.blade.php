@@ -26,6 +26,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin">
+@include('partials.gtm', ['part' => 'head', 'page' => route('track.form'), 'pageTitle' => 'Semak tempahan · cucikarpet.co'])
 <title>{{ $order ? $order->number.' · ' : '' }}Semak tempahan · cucikarpet.co</title>
 @include('partials.meta', ['noindex' => true])
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,6 +100,7 @@ details[open] summary{margin-bottom:10px}
 </style>
 </head>
 <body>
+@include('partials.gtm', ['part' => 'body'])
 <header><div class="wrap">
   <a href="{{ url('/') }}"><img class="logo" src="{{ asset('assets/cucikarpet-logo.png') }}" alt="cucikarpet.co"></a>
   <nav>
