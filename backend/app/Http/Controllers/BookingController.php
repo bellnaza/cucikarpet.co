@@ -8,9 +8,11 @@ use App\Models\Order;
 use App\Services\DepositService;
 use App\Services\OrderPricing;
 use App\Services\OrderService;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Throwable;
@@ -42,6 +44,11 @@ class BookingController extends Controller
     private static function slotTaken(string $date, string $slot): int
     {
         return Order::where('status', '!=', OrderStatus::Batal->value)->whereDate('pickup_date', $date)->where('pickup_slot', $slot)->count();
+    }
+
+    public static function slotLock(string $date, string $slot): string
+    {
+        return 'booking-slot:'.$date.':'.md5($slot);
     }
 
     /**
@@ -77,10 +84,6 @@ class BookingController extends Controller
             'pickup_date.after' => 'Pickup paling awal esok.',
         ]);
 
-        if (self::slotTaken($data['pickup_date'], $data['pickup_slot']) >= config('cucikarpet.slot_capacity')) {
-            return back()->withErrors(['pickup_slot' => 'Slot ini sudah penuh. Pilih slot atau tarikh lain.'])->withInput();
-        }
-
         // One carpet per row × quantity, so each physical carpet gets its own tag (-01, -02…).
         $ids = CarpetType::pluck('id', 'code');
         $carpets = [];
@@ -93,25 +96,41 @@ class BookingController extends Controller
             return back()->withErrors(['items' => 'Lebih 30 karpet? Hubungi kami untuk sebut harga.'])->withInput();
         }
 
-        $order = $orders->create(
-            [
-                'name' => $data['name'],
-                'phone' => $data['phone'],
-                'email' => $data['email'],
-                'address' => $data['address'],
-                'area' => $data['area'] ?? null,
-            ],
-            $carpets,
-            [
-                'pickup_date' => $data['pickup_date'] ?? null,
-                'pickup_slot' => $data['pickup_slot'] ?? null,
-                'notes' => $data['notes'] ?? null,
-                'source' => 'website',
-                // Priced here from the carpets, never from the browser's estimate.
-                'deposit' => OrderPricing::depositFor(OrderPricing::totals(OrderPricing::lines($carpets))['total']),
-            ],
-            notify: true,
-        );
+        // One booking at a time per date + slot, from counting to saving: otherwise two people booking
+        // the last place at the same moment would both get it.
+        try {
+            $order = Cache::lock(self::slotLock($data['pickup_date'], $data['pickup_slot']), 15)->block(5, function () use ($data, $carpets, $orders) {
+                if (self::slotTaken($data['pickup_date'], $data['pickup_slot']) >= config('cucikarpet.slot_capacity')) {
+                    return null;
+                }
+
+                return $orders->create(
+                    [
+                        'name' => $data['name'],
+                        'phone' => $data['phone'],
+                        'email' => $data['email'],
+                        'address' => $data['address'],
+                        'area' => $data['area'] ?? null,
+                    ],
+                    $carpets,
+                    [
+                        'pickup_date' => $data['pickup_date'] ?? null,
+                        'pickup_slot' => $data['pickup_slot'] ?? null,
+                        'notes' => $data['notes'] ?? null,
+                        'source' => 'website',
+                        // Priced here from the carpets, never from the browser's estimate.
+                        'deposit' => OrderPricing::depositFor(OrderPricing::totals(OrderPricing::lines($carpets))['total']),
+                    ],
+                    notify: true,
+                );
+            });
+        } catch (LockTimeoutException) {
+            return back()->withErrors(['pickup_slot' => 'Ramai sedang menempah slot ini. Cuba hantar sekali lagi.'])->withInput();
+        }
+
+        if (! $order) {
+            return back()->withErrors(['pickup_slot' => 'Slot ini sudah penuh. Pilih slot atau tarikh lain.'])->withInput();
+        }
 
         if ($order->status !== OrderStatus::Deposit) {
             return redirect()->route('track.show', $order->tracking_token); // deposit switched off

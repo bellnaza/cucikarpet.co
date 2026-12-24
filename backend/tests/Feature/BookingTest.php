@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\BookingController;
 use App\Models\Order;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Sleep;
 
 class BookingTest extends CkTestCase
 {
@@ -61,6 +64,36 @@ class BookingTest extends CkTestCase
     public function test_honeypot_submissions_are_silently_dropped(): void
     {
         $this->post('/tempah', $this->payload(['website' => 'http://spam.example']))->assertRedirect();
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_a_slot_is_locked_from_counting_to_saving_and_then_released(): void
+    {
+        Queue::fake();
+        config(['cucikarpet.deposit_percent' => 0, 'cucikarpet.slot_capacity' => 1]);
+        $lock = fn () => Cache::lock(BookingController::slotLock(today()->addDay()->toDateString(), 'Pagi (9–12)'), 5);
+
+        $lockedWhileSaving = null;
+        Order::created(function () use ($lock, &$lockedWhileSaving) {
+            $lockedWhileSaving = ! $lock()->get();
+        });
+        $this->post('/tempah', $this->payload())->assertSessionHasNoErrors();
+
+        $this->assertTrue($lockedWhileSaving);
+        $this->assertTrue($lock()->get()); // free again for the next customer
+        $lock()->forceRelease();
+
+        $this->post('/tempah', $this->payload())->assertSessionHasErrors('pickup_slot');
+        $this->assertSame(1, Order::count());
+    }
+
+    public function test_a_booking_that_waits_too_long_for_the_slot_can_be_sent_again(): void
+    {
+        Sleep::fake(syncWithCarbon: true);
+        $lock = Cache::lock(BookingController::slotLock(today()->addDay()->toDateString(), 'Pagi (9–12)'), 60);
+        $lock->get();
+
+        $this->post('/tempah', $this->payload())->assertSessionHasErrors('pickup_slot')->assertSessionHasInput('name', 'Aminah');
         $this->assertSame(0, Order::count());
     }
 }
