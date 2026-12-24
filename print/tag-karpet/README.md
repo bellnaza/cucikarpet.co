@@ -25,4 +25,4 @@ print serves many orders. Rebuild: `node print/tag-karpet/build.mjs`
 - Attach it to a corner of the rug the way that suits the team (no eyelet in the design).
 - Wipe with isopropyl alcohol when the rug goes home; test this on one tag first, as some inks
   and tarpaulins take marker more permanently than others.
-- The QR opens our WhatsApp (cucikarpet.co/whatsapp), so whoever holds the rug can reach us.
+- The QR opens our website (https://cucikarpet.co), where whoever holds the rug can book or reach us.

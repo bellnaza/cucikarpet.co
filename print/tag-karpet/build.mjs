@@ -12,10 +12,19 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../..");
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const LOGO = "file://" + join(ROOT, "backend/public/assets/cucikarpet-logo.png");
-const QR = readFileSync(join(HERE, "qr-whatsapp.svg"), "utf8");
+// Branded QR → https://cucikarpet.co (same look as print/qr-flyers; its white margin is built in).
+// qr-whatsapp.svg (→ /whatsapp) is the earlier plain one.
+const QR = readFileSync(join(HERE, "qr-branded.svg"), "utf8");
 
 const W = 100, H = 150, BLEED = 3; // mm
 const TW = W + 2 * BLEED, TH = H + 2 * BLEED;
+const HEAD = 26; // mm, blue band after cutting
+
+// The band's 6 mm grid as real vector lines: a repeating CSS gradient turns into a tiled bitmap in
+// the PDF, which loses lines when the printer's software scales the sheet.
+const every6 = (max) => [...Array(Math.ceil(max / 6))].map((_, i) => i * 6 + 0.15);
+const GRID = `<svg viewBox="0 0 ${TW} ${HEAD + BLEED}"><path fill="none" stroke="#3E68BE" stroke-opacity=".55" stroke-width=".3" d="${
+  every6(TW).map((x) => `M${x} 0V${HEAD + BLEED}`).join("")}${every6(HEAD + BLEED).map((y) => `M0 ${y}H${TW}`).join("")}"/></svg>`;
 
 const CSS = `
 @import url("https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Figtree:wght@500;600;700&display=swap");
@@ -25,19 +34,19 @@ body{font-family:Figtree,sans-serif;-webkit-print-color-adjust:exact;print-color
 .tag{position:relative;width:${TW}mm;height:${TH}mm;overflow:hidden;background:#fff}
 /* everything below is placed in trim coordinates: (0,0) = the top-left corner after cutting */
 .trim{position:absolute;left:${BLEED}mm;top:${BLEED}mm;width:${W}mm;height:${H}mm}
-.head{position:absolute;left:-${BLEED}mm;top:-${BLEED}mm;width:${TW}mm;height:${42 + BLEED}mm;
+.head{position:absolute;left:-${BLEED}mm;top:-${BLEED}mm;width:${TW}mm;height:${HEAD + BLEED}mm;
   background:linear-gradient(160deg,var(--brand),var(--deep))}
-.head::after{content:"";position:absolute;inset:0;opacity:.18;
-  background:linear-gradient(var(--sky) .3mm,transparent .3mm) 0 0/6mm 6mm,linear-gradient(90deg,var(--sky) .3mm,transparent .3mm) 0 0/6mm 6mm}
-.logo{position:absolute;left:50%;top:11.5mm;transform:translateX(-50%);width:54mm;z-index:2}
-.kick{position:absolute;left:0;right:0;top:28.5mm;text-align:center;font:600 7pt/1 Lexend;letter-spacing:.25em;color:var(--sky);z-index:2}
+.head svg{position:absolute;inset:0;width:100%;height:100%}
+.logo{position:absolute;left:50%;top:4.4mm;transform:translateX(-50%);width:54mm;z-index:2}
+.kick{position:absolute;left:0;right:0;top:16.9mm;text-align:center;font:600 7pt/1 Lexend;letter-spacing:.25em;color:var(--sky);z-index:2}
 .lbl{font:700 6.5pt/1 Lexend;letter-spacing:.12em;color:var(--brand);text-transform:uppercase}
-.no{position:absolute;left:5mm;right:5mm;top:46mm}
-.nobox{margin-top:1.6mm;height:17mm;border:.7mm solid var(--brand);border-radius:2.5mm;display:flex;align-items:center;padding-left:3mm}
+.no{position:absolute;left:5mm;right:5mm;top:30mm}
+.nobox{margin-top:1.6mm;height:22mm;border:.7mm solid var(--brand);border-radius:2.5mm;display:flex;align-items:center;padding-left:3mm}
 .nobox span{font:700 15pt/1 Lexend;color:#B9C7E6}
-.fields{position:absolute;left:5mm;right:5mm;top:70mm;display:grid;gap:2.8mm}
-.f{display:flex;align-items:flex-end;gap:2mm;height:6.4mm;border-bottom:.35mm solid #8FA3CC}
+.fields{position:absolute;left:5mm;right:5mm;top:58.5mm;display:grid;gap:2.4mm}
+.f{display:flex;align-items:flex-end;gap:2mm;height:9.4mm;border-bottom:.35mm solid #8FA3CC}
 .f .lbl{white-space:nowrap;padding-bottom:1mm}
+.f{position:relative}.f .by{position:absolute;left:46mm;bottom:0}
 .f .x{margin-left:auto;font:600 8pt/1 Lexend;color:#8FA3CC;padding-bottom:1mm}
 .types{position:absolute;left:5mm;right:5mm;top:108.5mm}
 .types .grid{margin-top:2mm;display:grid;grid-template-columns:1fr 1fr;gap:2mm 3mm}
@@ -45,27 +54,27 @@ body{font-family:Figtree,sans-serif;-webkit-print-color-adjust:exact;print-color
 .types i{flex:none;width:4mm;height:4mm;border:.45mm solid var(--brand);border-radius:.8mm}
 .foot{position:absolute;left:-${BLEED}mm;top:128mm;width:${TW}mm;height:${22 + BLEED}mm;background:var(--deep);
   display:flex;align-items:center;gap:3mm;padding:0 ${BLEED + 5}mm ${BLEED}mm}
-.qr{flex:none;width:19mm;height:19mm;background:#fff;border-radius:1.6mm;padding:1.5mm}
+.qr{flex:none;width:20mm;height:20mm;background:#fff;border-radius:1.6mm;overflow:hidden}
 .qr svg{display:block;width:100%;height:100%}
 .ft b{display:block;font:700 9pt/1.15 Lexend;color:#fff}
 .ft span{display:block;font:500 7pt/1.35 Figtree;color:var(--sky);margin-top:.6mm}
 `;
 
 const tag = () => `<div class="tag"><div class="trim">
-  <div class="head"></div>
+  <div class="head">${GRID}</div>
   <img class="logo" src="${LOGO}" alt="cucikarpet.co"><div class="kick">TAG KARPET</div>
   <div class="no"><div class="lbl">No. tag</div><div class="nobox"><span>CK-</span></div></div>
   <div class="fields">
     <div class="f"><span class="lbl">Pelanggan</span></div>
     <div class="f"><span class="lbl">Telefon</span></div>
-    <div class="f"><span class="lbl">Saiz</span><span class="x" style="margin-left:22mm">×</span><span class="x">kaki</span></div>
+    <div class="f"><span class="lbl">Saiz</span><span class="x by">×</span><span class="x">kaki</span></div>
     <div class="f"><span class="lbl">Tarikh ambil</span></div>
   </div>
   <div class="types"><div class="lbl">Jenis</div><div class="grid">
     <label><i></i>Handmade / Wool / Silk</label><label><i></i>Shaggy</label>
     <label><i></i>Standard / Turki</label><label><i></i>Velvet / Tatami</label></div></div>
   <div class="foot"><div class="qr">${QR}</div>
-    <div class="ft"><b>Imbas untuk WhatsApp kami</b><span>011-7449 3244 · cucikarpet.co</span><span>Karpet bersih, kami hantar balik.</span></div></div>
+    <div class="ft"><b>Imbas untuk tempah cucian</b><span>cucikarpet.co</span><span>Karpet bersih, kami hantar balik.</span></div></div>
 </div></div>`;
 
 const page = (w, h, body, extra = "") =>
