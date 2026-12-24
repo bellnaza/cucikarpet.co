@@ -16,6 +16,7 @@ use App\Models\OrderItem;
 use App\Models\OrderPhoto;
 use App\Models\User;
 use App\Support\OrderWhatsApp;
+use App\Support\Referral;
 use Illuminate\Support\Facades\DB;
 
 class OrderService
@@ -25,7 +26,7 @@ class OrderService
     /**
      * @param  Customer|array  $customer  an existing customer, or fields for a new one
      * @param  array  $items  [['carpet_type_id'=>, 'width_ft'=>, 'length_ft'=>], ...]
-     * @param  array  $attributes  pickup_date, pickup_slot, team_id, notes, source,
+     * @param  array  $attributes  pickup_date, pickup_slot, team_id, notes, source, referral,
      *                             deposit (RM to pay online first: the order waits in status Deposit)
      */
     public function create(Customer|array $customer, array $items, array $attributes = [], bool $notify = true, ?User $by = null): Order
@@ -51,6 +52,7 @@ class OrderService
                 'team_id' => $attributes['team_id'] ?? null,
                 'notes' => $attributes['notes'] ?? null,
                 'source' => $attributes['source'] ?? 'admin',
+                'referral' => Referral::forCustomer($attributes['referral'] ?? null, $customer),
             ]);
 
             $this->writeItems($order, $lines);

@@ -76,6 +76,7 @@ main{padding-block:28px 56px;display:grid;gap:16px}
 .manual img{display:block;width:min(240px,100%);height:auto;border-radius:12px;margin:10px 0}
 .manual .acct{margin:8px 0 12px;line-height:1.5}
 .btn.ghost{background:transparent;color:var(--bad-fg);border:1.5px solid currentColor}
+.btn.plain{background:transparent;color:var(--accent);border:1.5px solid currentColor}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;counter-reset:s}
 .steps li{display:grid;gap:6px;font-size:.8rem;color:var(--muted);text-align:center}
 .steps li::before{content:"";height:6px;border-radius:999px;background:var(--line)}
@@ -236,6 +237,20 @@ details[open] summary{margin-bottom:10px}
     @endif
   </section>
 
+  @if (! in_array($order->status, [OrderStatus::Deposit, OrderStatus::Batal], true) && $order->customer->referral_code)
+    @php $share = \App\Support\Referral::url($order->customer->referral_code); @endphp
+    <section class="card" id="kongsi">
+      <h2 style="font-size:1.1rem"><span class="ms">Kongsi dengan kawan</span><span class="en">Share with a friend</span></h2>
+      <p class="small muted"><span class="ms">Ada kawan atau keluarga yang perlu cuci karpet? Hantar pautan anda kepada mereka.</span><span class="en">Know someone whose rugs need a wash? Send them your link.</span></p>
+      <label class="f"><span><span class="ms">Pautan anda</span><span class="en">Your link</span></span><input type="text" id="share-url" readonly value="{{ $share }}"></label>
+      <div class="row">
+        <a class="btn" href="https://wa.me/?text={{ rawurlencode('Saya hantar cuci karpet dengan cucikarpet.co. Mereka ambil dan hantar balik ke rumah: '.$share) }}" target="_blank" rel="noopener"><span class="ms">Kongsi di WhatsApp</span><span class="en">Share on WhatsApp</span></a>
+        <button class="btn plain" type="button" id="share-copy"><span class="ms">Salin pautan</span><span class="en">Copy link</span></button>
+        <span class="small muted" id="share-done" role="status"></span>
+      </div>
+    </section>
+  @endif
+
   @if ($order->canBeCancelledByCustomer())
     <section class="card">
       <details @if ($errors->has('refund_details') || $errors->has('confirm')) open @endif>
@@ -273,6 +288,14 @@ details[open] summary{margin-bottom:10px}
   document.getElementById("lang-ms").addEventListener("click", function(){ setLang("ms"); });
   document.getElementById("lang-en").addEventListener("click", function(){ setLang("en"); });
   setLang(lang);
+  var copy = document.getElementById("share-copy"), url = document.getElementById("share-url");
+  if (copy) copy.addEventListener("click", function(){
+    var done = function(){ document.getElementById("share-done").textContent = document.documentElement.lang === "en" ? "Copied" : "Disalin"; };
+    url.select();
+    // The selected text is copied straight away; the newer API is only for browsers that dropped execCommand.
+    if (document.execCommand("copy")) done();
+    else if (navigator.clipboard) navigator.clipboard.writeText(url.value).then(done, function(){});
+  });
 })();
 </script>
 </body>

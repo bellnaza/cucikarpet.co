@@ -23,6 +23,7 @@ class CreateOrder extends CreateRecord
                 'team_id' => $data['team_id'] ?? null,
                 'notes' => $data['notes'] ?? null,
                 'source' => 'admin',
+                'referral' => $data['referral'] ?? null,
             ],
             notify: (bool) ($data['notify_customer'] ?? false),
             by: auth()->user(),

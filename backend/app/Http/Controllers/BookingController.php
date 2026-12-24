@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Services\DepositService;
 use App\Services\OrderPricing;
 use App\Services\OrderService;
+use App\Support\Referral;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,8 +20,10 @@ use Throwable;
 
 class BookingController extends Controller
 {
-    public function home(): View
+    public function home(Request $request): View
     {
+        Referral::remember($request);
+
         return view('site', [
             'rates' => CarpetType::where('active', true)->pluck('rate_per_sqft', 'code')->map(fn ($r) => (float) $r),
             'freeFrom' => (float) config('cucikarpet.free_pickup_from'),
@@ -99,7 +102,7 @@ class BookingController extends Controller
         // One booking at a time per date + slot, from counting to saving: otherwise two people booking
         // the last place at the same moment would both get it.
         try {
-            $order = Cache::lock(self::slotLock($data['pickup_date'], $data['pickup_slot']), 15)->block(5, function () use ($data, $carpets, $orders) {
+            $order = Cache::lock(self::slotLock($data['pickup_date'], $data['pickup_slot']), 15)->block(5, function () use ($data, $carpets, $orders, $request) {
                 if (self::slotTaken($data['pickup_date'], $data['pickup_slot']) >= config('cucikarpet.slot_capacity')) {
                     return null;
                 }
@@ -118,6 +121,7 @@ class BookingController extends Controller
                         'pickup_slot' => $data['pickup_slot'] ?? null,
                         'notes' => $data['notes'] ?? null,
                         'source' => 'website',
+                        'referral' => $request->cookie(Referral::COOKIE),
                         // Priced here from the carpets, never from the browser's estimate.
                         'deposit' => OrderPricing::depositFor(OrderPricing::totals(OrderPricing::lines($carpets))['total']),
                     ],

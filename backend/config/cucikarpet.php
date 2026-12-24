@@ -54,6 +54,9 @@ return [
     // A cancellation at least this many hours before the pickup slot gets the deposit back.
     'refund_cutoff_hours' => (int) env('CK_REFUND_CUTOFF_HOURS', 24),
 
+    // How long a visitor who came through a referral link (?ref=) is remembered, in days.
+    'referral_days' => (int) env('CK_REFERRAL_DAYS', 30),
+
     // New paid bookings and cancellations are emailed here (empty = nobody).
     'admin_notify_email' => env('CK_ADMIN_NOTIFY_EMAIL', env('ADMIN_EMAIL')),
 

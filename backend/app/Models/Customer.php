@@ -2,12 +2,26 @@
 
 namespace App\Models;
 
+use App\Support\Referral;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Customer extends Model
 {
     protected $fillable = ['name', 'phone', 'email', 'address', 'area', 'notes'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Customer $customer) {
+            $customer->referral_code ??= Referral::codeFor($customer);
+        });
+    }
+
+    /** Orders by people who came through this customer's link. */
+    public function referredOrders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'referral', 'referral_code')->notCancelled();
+    }
 
     public function orders(): HasMany
     {

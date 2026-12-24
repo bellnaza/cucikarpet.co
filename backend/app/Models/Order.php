@@ -18,7 +18,7 @@ class Order extends Model
     protected $fillable = [
         'number', 'customer_id', 'status', 'payment_status', 'payment_method', 'paid_at',
         'pickup_date', 'pickup_slot', 'pickup_seq', 'delivery_date', 'delivery_seq', 'team_id',
-        'total_sqft', 'subtotal', 'pickup_fee', 'total', 'notes', 'source',
+        'total_sqft', 'subtotal', 'pickup_fee', 'total', 'notes', 'source', 'referral',
         'tracking_token', 'deposit_amount', 'deposit_status', 'deposit_paid_at',
         'cancelled_at', 'cancel_reason', 'refund_details', 'refunded_at',
     ];
@@ -58,6 +58,12 @@ class Order extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /** The customer whose link brought this order (null for flyers and direct orders). */
+    public function referrer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class, 'referral', 'referral_code');
     }
 
     public function team(): BelongsTo

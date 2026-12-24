@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\CustomerResource\Pages;
 use App\Models\Customer;
+use App\Support\Referral;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -51,6 +52,10 @@ class CustomerResource extends Resource
                 Tables\Columns\TextColumn::make('email')->label('Emel')->searchable()->placeholder('—')->toggleable(),
                 Tables\Columns\TextColumn::make('area')->label('Kawasan')->badge()->color('gray'),
                 Tables\Columns\TextColumn::make('orders_count')->counts('orders')->label('Order')->sortable(),
+                Tables\Columns\TextColumn::make('referred_orders_count')->counts('referredOrders')->label('Order dirujuk')->sortable()
+                    ->tooltip('Order daripada orang yang datang melalui pautan pelanggan ini'),
+                Tables\Columns\TextColumn::make('referral_code')->label('Kod rujukan')->searchable()->fontFamily('mono')->toggleable()
+                    ->copyable()->copyableState(fn ($state) => $state ? Referral::url($state) : '')->copyMessage('Pautan disalin'),
                 Tables\Columns\TextColumn::make('created_at')->label('Daftar')->date('d M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([

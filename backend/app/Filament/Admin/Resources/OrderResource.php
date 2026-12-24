@@ -8,8 +8,10 @@ use App\Enums\PaymentStatus;
 use App\Filament\Admin\Resources\OrderResource\OrderActions;
 use App\Filament\Admin\Resources\OrderResource\Pages;
 use App\Models\CarpetType;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Services\OrderPricing;
+use App\Support\Referral;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
@@ -60,6 +62,12 @@ class OrderResource extends Resource
                         ->required()
                         ->createOptionForm(CustomerResource::formSchema())
                         ->createOptionModalHeading('Pelanggan baru'),
+                    Forms\Components\Select::make('referral')->label('Dirujuk oleh')
+                        ->options([Referral::FLYERS => 'Flyer'])
+                        ->searchable()
+                        ->getSearchResultsUsing(fn (string $search) => self::referralOptions($search))
+                        ->getOptionLabelUsing(fn ($value) => Referral::label($value))
+                        ->helperText('Pilih Flyer, atau cari nama, telefon atau kod pelanggan yang merujuk. Kosongkan jika tiada.'),
                 ]),
                 Forms\Components\Section::make('Karpet')
                     ->description('Setiap karpet dapat tag ikut turutan: -01, -02, -03… bila order disimpan.')
@@ -101,6 +109,23 @@ class OrderResource extends Resource
                 ]),
             ]),
         ]);
+    }
+
+    /** Flyers, plus customers matching the search, keyed by referral code (one per person). */
+    public static function referralOptions(string $search): array
+    {
+        $customers = Customer::where(fn (Builder $q) => $q->where('name', 'like', "%{$search}%")
+            ->orWhere('phone', 'like', "%{$search}%")->orWhere('referral_code', strtoupper($search)))
+            ->latest('id')->limit(30)->get()
+            ->mapWithKeys(fn (Customer $c) => [$c->referral_code => $c->name.' · '.$c->phone])->all();
+
+        return (stripos('flyers', $search) !== false ? [Referral::FLYERS => 'Flyer'] : []) + $customers;
+    }
+
+    /** "Flyer", the referring customer's name, or null. Uses the loaded relation, for tables. */
+    public static function referralLabel(Order $order): ?string
+    {
+        return $order->referral === Referral::FLYERS ? 'Flyer' : ($order->referrer?->name ?? $order->referral);
     }
 
     /** Live price summary for the order form. */
@@ -150,6 +175,8 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('total')->label('Jumlah')->alignEnd()->sortable()
                     ->formatStateUsing(fn ($state) => OrderPricing::rm($state)),
                 Tables\Columns\TextColumn::make('source')->label('Sumber')->badge()->color('gray')->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('referral')->label('Rujukan')->badge()->color('info')->placeholder('—')->toggleable()
+                    ->formatStateUsing(fn (Order $record) => self::referralLabel($record)),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('active')->label('Order')
@@ -164,6 +191,14 @@ class OrderResource extends Resource
                 Tables\Filters\SelectFilter::make('team_id')->label('Team')->relationship('team', 'name'),
                 Tables\Filters\SelectFilter::make('payment_status')->label('Bayaran')->options(PaymentStatus::class),
                 Tables\Filters\SelectFilter::make('deposit_status')->label('Deposit')->options(DepositStatus::class),
+                Tables\Filters\SelectFilter::make('referral')->label('Rujukan')
+                    ->options(['flyers' => 'Flyer', 'customer' => 'Dirujuk pelanggan', 'none' => 'Terus / tidak diketahui'])
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        'flyers' => $query->where('referral', Referral::FLYERS),
+                        'customer' => $query->whereNotNull('referral')->where('referral', '!=', Referral::FLYERS),
+                        'none' => $query->whereNull('referral'),
+                        default => $query,
+                    }),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
@@ -178,7 +213,7 @@ class OrderResource extends Resource
             ])
             ->recordUrl(fn (Order $record) => self::getUrl('view', ['record' => $record]))
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'team']));
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'team', 'referrer']));
     }
 
     public static function infolist(Infolist $infolist): Infolist
@@ -248,6 +283,8 @@ class OrderResource extends Resource
                     Infolists\Components\TextEntry::make('delivery_date')->label('Delivery')->date('l, j M Y')->placeholder('Belum ditetapkan'),
                     Infolists\Components\TextEntry::make('team.name')->label('Team')->placeholder('Belum ditetapkan'),
                     Infolists\Components\TextEntry::make('source')->label('Sumber')->badge()->color('gray'),
+                    Infolists\Components\TextEntry::make('referral')->label('Rujukan')->badge()->color('info')->placeholder('Tiada')
+                        ->formatStateUsing(fn (Order $record) => self::referralLabel($record)),
                 ]),
                 Infolists\Components\Section::make('Emel')->collapsible()->schema([
                     Infolists\Components\RepeatableEntry::make('emailLogs')->hiddenLabel()->schema([
