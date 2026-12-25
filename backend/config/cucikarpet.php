@@ -24,6 +24,19 @@ return [
         'token' => env('CK_WA_HUB_TOKEN'),
     ],
 
+    // Carpet types as shown on the public site: ms/en names, dms/den descriptions, hl = "Paling biasa".
+    // The rate here is only used if the type is missing from Admin › Jenis karpet.
+    'site_types' => [
+        ['id' => 'wool', 'code' => 'wool', 'rate' => 5.00, 'hl' => false, 'ms' => 'Handmade / Wool / Silk', 'en' => 'Handmade / Wool / Silk',
+            'dms' => 'Karpet tenunan tangan, bulu dan sutera. Dicuci dengan lebih teliti.', 'den' => 'Hand-woven, wool and silk rugs. Cleaned with extra care.'],
+        ['id' => 'shaggy', 'code' => 'shaggy', 'rate' => 3.50, 'hl' => false, 'ms' => 'Shaggy', 'en' => 'Shaggy',
+            'dms' => 'Bulu panjang dan tebal yang perlukan masa kering lebih lama.', 'den' => 'Long, thick pile that needs more drying time.'],
+        ['id' => 'std', 'code' => 'standard', 'rate' => 3.20, 'hl' => true, 'ms' => 'Standard / Turki', 'en' => 'Standard / Turkish',
+            'dms' => 'Karpet mesin biasa dan karpet Turki untuk ruang tamu.', 'den' => 'Everyday machine-made and Turkish rugs for the living room.'],
+        ['id' => 'velvet', 'code' => 'velvet', 'rate' => 2.00, 'hl' => false, 'ms' => 'Velvet / Tatami', 'en' => 'Velvet / Tatami',
+            'dms' => 'Karpet nipis, velvet dan tikar tatami.', 'den' => 'Thin rugs, velvet and tatami mats.'],
+    ],
+
     'areas' => ['Kuala Lumpur', 'Selangor', 'Luar kawasan'],
 
     'slots' => ['Pagi (9–12)', 'Petang (2–5)', 'Malam (8–10)'],

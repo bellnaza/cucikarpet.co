@@ -8,6 +8,18 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 Route::get('/', [BookingController::class, 'home'])->name('home');
+Route::get('/en', [BookingController::class, 'home'])->defaults('lang', 'en')->name('home.en');
+
+// Pages Google should index. Tracking pages and the panels stay out (noindex).
+Route::get('/sitemap.xml', function () {
+    $base = rtrim(config('app.url'), '/');
+    $urls = collect(['/', '/en'])->map(fn ($path) => '<url><loc>'.e($base.$path).'</loc></url>')->implode('');
+
+    return response(
+        '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls."</urlset>\n",
+        headers: ['Content-Type' => 'application/xml; charset=utf-8'],
+    );
+})->name('sitemap');
 
 // cucikarpet.co/whatsapp → our WhatsApp chat. One short link for the site, emails and print;
 // the number lives only in config (CK_WHATSAPP). ?text= is passed on as the pre-filled message.

@@ -29,7 +29,7 @@ class BookingTest extends CkTestCase
 
     public function test_home_page_renders_with_prices(): void
     {
-        $this->get('/')->assertOk()->assertSee('cucikarpet.co')->assertSee('"standard":3.2', false);
+        $this->get('/')->assertOk()->assertSee('cucikarpet.co')->assertSee('"rate":3.2,', false);
     }
 
     public function test_booking_creates_a_website_order_with_one_tag_per_carpet(): void

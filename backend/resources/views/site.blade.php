@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="ms">
+<html lang="{{ $lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* motion on? (set before first paint so nothing flashes) */try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&"IntersectionObserver" in window)document.documentElement.classList.add("anim")}catch(e){}</script>
-<meta name="description" content="Cuci karpet gulung & portable di Kuala Lumpur & Selangor. Kami ambil, cuci & hantar balik. Dari RM2 sekaki persegi. Tempah online, deposit 40%.">
 @include('partials.meta')
 @include('partials.gtm', ['part' => 'head'])
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
@@ -25,7 +24,7 @@ select option:disabled{color:#999}
 .support{font-size:.85rem;opacity:.85}
 .support a{color:inherit}
 </style>
-<title>cucikarpet.co · Cuci karpet gulung KL &amp; Selangor</title>
+@include('partials.schema')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
@@ -78,9 +77,9 @@ nav.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 nav.links a{color:var(--on-brand);text-decoration:none;font-size:.92rem;padding:6px 10px;border-radius:8px;opacity:.88}
 nav.links a:hover{opacity:1;background:rgba(255,255,255,.1)}
 .seg{display:inline-flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px}
-.seg button{all:unset;cursor:pointer;font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:999px;color:var(--on-brand)}
-.seg button[aria-pressed="true"]{background:var(--on-brand);color:var(--brand-deep)}
-.seg button:focus-visible{outline:2px solid var(--sky)}
+.seg a{text-decoration:none;cursor:pointer;font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:999px;color:var(--on-brand)}
+.seg a[aria-current]{background:var(--on-brand);color:var(--brand-deep)}
+.seg a:focus-visible{outline:2px solid var(--sky)}
 .viewtabs{display:flex;gap:6px}
 .viewtabs a{color:var(--on-brand);font-size:.8rem;text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.3)}
 .viewtabs a[aria-current="page"]{background:var(--sky);color:var(--brand-deep);border-color:var(--sky);font-weight:600}
@@ -102,7 +101,8 @@ nav.links a:hover{opacity:1;background:rgba(255,255,255,.1)}
 .hero{background:var(--brand);color:var(--on-brand);overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-block:56px 64px}
 .hero .eyebrow{color:var(--sky)}
-.hero h1{font-size:clamp(2.2rem,5.2vw,3.7rem);font-weight:600;margin-top:14px}
+.hero h1{font-size:clamp(2.2rem,5.2vw,3.7rem);font-weight:600}
+.hero h1 .eyebrow{display:block;margin-bottom:14px;line-height:1.6}
 .hero h1 em{font-style:normal;color:var(--sky)}
 .hero p.sub{margin-top:18px;font-size:1.12rem;max-width:46ch;opacity:.92}
 .hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
@@ -333,7 +333,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
 <body>
 @include('partials.gtm', ['part' => 'body'])
 <header class="top"><div class="wrap">
-  <a href="#site" aria-label="cucikarpet.co"><img class="logo" src="{{ asset('assets/cucikarpet-logo.png') }}" alt="cucikarpet.co"></a>
+  <a href="#site" aria-label="cucikarpet.co"><img class="logo" src="{{ asset('assets/cucikarpet-logo.png') }}" alt="cucikarpet.co" width="853" height="204"></a>
   <nav class="links" id="sitenav">
     <a href="#harga"><span class="ms">Harga</span><span class="en">Prices</span></a>
     <a href="#kira"><span class="ms">Kira harga</span><span class="en">Estimate</span></a>
@@ -342,8 +342,8 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
     <a href="{{ route('track.form') }}"><span class="ms">Semak order</span><span class="en">Track order</span></a>
   </nav>
   <div class="seg" role="group" aria-label="Bahasa / Language">
-    <button type="button" id="lang-ms" aria-pressed="true">BM</button>
-    <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    <a href="{{ url('/') }}" hreflang="ms" lang="ms" aria-label="Bahasa Melayu" @if ($lang === 'ms') aria-current="page" @endif>BM</a>
+    <a href="{{ url('/en') }}" hreflang="en" lang="en" aria-label="English" @if ($lang === 'en') aria-current="page" @endif>EN</a>
   </div>
 </div></header>
 
@@ -352,8 +352,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
     <div class="bubbles" aria-hidden="true"></div>
     <div class="wrap">
     <div class="htxt">
-      <div class="eyebrow rv" style="--d:0"><span class="ms">Cuci karpet gulung &amp; portable</span><span class="en">Rug &amp; portable carpet cleaning</span></div>
-      <h1 class="rv" style="--d:1"><span class="ms">Karpet kotor? Kami <em>ambil, cuci</em> &amp; hantar balik.</span><span class="en">Dirty rug? We <em>pick it up, clean it</em> and bring it back.</span></h1>
+      <h1 class="rv" style="--d:0"><span class="eyebrow"><span class="ms">Cuci karpet KL &amp; Selangor</span><span class="en">Carpet &amp; rug cleaning in KL &amp; Selangor</span></span> <span class="ms">Karpet kotor? Kami <em>ambil, cuci</em> &amp; hantar balik.</span><span class="en">Dirty rug? We <em>pick it up, clean it</em> and bring it back.</span></h1>
       <p class="sub rv" style="--d:2"><span class="ms">Harga ikut keluasan, dari RM2 sekaki persegi. Kira anggaran dalam beberapa saat, kemudian tempah &amp; pilih slot pickup terus di sini.</span><span class="en">Priced by area, from RM2 per square foot. Get an estimate in seconds, then book a pickup slot right here.</span></p>
       <div class="ctas rv" style="--d:3">
         <a class="btn btn-go" href="#tempah"><span class="ms">Tempah sekarang</span><span class="en">Book now</span></a>
@@ -366,7 +365,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
       </div>
     </div>
     <div class="rugwrap">
-    <svg class="rugfig" viewBox="0 0 440 320" role="img" aria-label="Karpet 6 × 9 kaki = 54 sqft">
+    <svg class="rugfig" viewBox="0 0 440 320" role="img" aria-label="{{ $lang === 'en' ? 'Rug 6 × 9 ft = 54 sq ft' : 'Karpet 6 × 9 kaki = 54 sqft' }}">
       <defs>
         <linearGradient id="rf-sheen-g" x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
@@ -379,8 +378,8 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
         <path pathLength="1" d="M18 54 V262"/><path pathLength="1" d="M12 54 H24"/><path pathLength="1" d="M12 262 H24"/>
       </g>
       <g class="rf-labels" fill="var(--sky)" font-family="Lexend, sans-serif" font-size="13" font-weight="500">
-        <text x="187" y="22" text-anchor="middle">9 kaki</text>
-        <text x="10" y="162" text-anchor="middle" transform="rotate(-90 10 162)">6 kaki</text>
+        <text x="187" y="22" text-anchor="middle">9 {{ $lang === 'en' ? 'ft' : 'kaki' }}</text>
+        <text x="10" y="162" text-anchor="middle" transform="rotate(-90 10 162)">6 {{ $lang === 'en' ? 'ft' : 'kaki' }}</text>
       </g>
       <g class="rf-rug">
         <!-- fringe -->
@@ -434,10 +433,20 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
   <section class="blk" id="harga"><div class="wrap">
     <div class="head">
       <div class="eyebrow"><span class="ms">Senarai harga</span><span class="en">Price list</span></div>
-      <h2><span class="ms">Bayar ikut keluasan karpet</span><span class="en">Pay by the size of your rug</span></h2>
+      <h2><span class="ms">Harga cuci karpet ikut keluasan</span><span class="en">Rug cleaning prices by size</span></h2>
       <p class="lede"><span class="ms">Lebar × panjang (kaki) × kadar jenis karpet. Contoh di bawah untuk karpet saiz biasa 5 × 7 kaki (35 sqft).</span><span class="en">Width × length (feet) × the rate for your carpet type. Examples below use a common 5 × 7 ft rug (35 sq ft).</span></p>
     </div>
-    <div class="tags" id="tags"></div>
+    <div class="tags" id="tags">
+    @foreach ($types as $tp)
+      <div class="tag{{ $tp['hl'] ? ' hl' : '' }}">
+        @if ($tp['hl'])<span class="badge"><span class="ms">Paling biasa</span><span class="en">Most common</span></span>@endif
+        <h3 class="kind"><span class="ms">{{ $tp['ms'] }}</span><span class="en">{{ $tp['en'] }}</span></h3>
+        <div class="desc"><span class="ms">{{ $tp['dms'] }}</span><span class="en">{{ $tp['den'] }}</span></div>
+        <div class="rate tnum">RM{{ number_format($tp['rate'], 2) }} <small>/ sqft</small></div>
+        <div class="eg tnum"><span class="ms">5 × 7 kaki = </span><span class="en">5 × 7 ft = </span><b>RM{{ number_format($tp['rate'] * 35, 2) }}</b></div>
+      </div>
+    @endforeach
+    </div>
     <p class="note"><span class="ms">Ukuran akhir diambil oleh team kami semasa pickup. Tak pasti jenis karpet anda? Pilih yang paling hampir; team kami sahkan semasa pickup.</span><span class="en">Our team takes the final measurement at pickup. Not sure which type you have? Pick the closest; our team checks it at pickup.</span></p>
   </div></section>
 
@@ -491,10 +500,10 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
         <label class="f" for="b-name"><span><span class="ms">Nama</span><span class="en">Name</span></span><input type="text" id="b-name" name="name" required maxlength="120" value="{{ old('name') }}" autocomplete="name"></label>
         <label class="f" for="b-phone"><span><span class="ms">Telefon</span><span class="en">Phone</span></span><input type="tel" id="b-phone" name="phone" required maxlength="30" value="{{ old('phone') }}" autocomplete="tel" placeholder="012-345 6789"></label>
         <label class="f" for="b-email"><span><span class="ms">Emel (pengesahan &amp; resit)</span><span class="en">Email (confirmation &amp; receipt)</span></span><input type="email" id="b-email" name="email" required maxlength="150" value="{{ old('email') }}" autocomplete="email"></label>
-        <label class="f" for="b-area"><span><span class="ms">Kawasan</span><span class="en">Area</span></span><select id="b-area" name="area">@foreach (config('cucikarpet.areas') as $a)<option @selected(old('area') === $a)>{{ $a }}</option>@endforeach</select></label>
+        <label class="f" for="b-area"><span><span class="ms">Kawasan</span><span class="en">Area</span></span><select id="b-area" name="area">@foreach (config('cucikarpet.areas') as $a)<option value="{{ $a }}" @selected(old('area') === $a)>{{ $lang === 'en' ? strtr($a, ['Luar kawasan' => 'Outside this area']) : $a }}</option>@endforeach</select></label>
         <label class="f full" for="b-address"><span><span class="ms">Alamat pickup</span><span class="en">Pickup address</span></span><textarea id="b-address" name="address" required maxlength="500" autocomplete="street-address">{{ old('address') }}</textarea></label>
         <label class="f" for="b-date"><span><span class="ms">Tarikh pickup</span><span class="en">Pickup date</span></span><input type="date" id="b-date" name="pickup_date" required value="{{ old('pickup_date') }}" min="{{ today()->addDay()->toDateString() }}" max="{{ today()->addDays(59)->toDateString() }}"></label>
-        <label class="f" for="b-slot"><span>Slot</span><select id="b-slot" name="pickup_slot" required data-url="{{ route('booking.slots') }}">@foreach (config('cucikarpet.slots') as $sl)<option value="{{ $sl }}" @selected(old('pickup_slot') === $sl)>{{ $sl }}</option>@endforeach</select><small id="slotnote" style="color:var(--muted)"></small></label>
+        <label class="f" for="b-slot"><span>Slot</span><select id="b-slot" name="pickup_slot" required data-url="{{ route('booking.slots') }}">@foreach (config('cucikarpet.slots') as $sl)<option value="{{ $sl }}" @selected(old('pickup_slot') === $sl)>{{ $lang === 'en' ? strtr($sl, ['Pagi' => 'Morning', 'Petang' => 'Afternoon', 'Malam' => 'Evening']) : $sl }}</option>@endforeach</select><small id="slotnote" style="color:var(--muted)"></small></label>
         <label class="f full" for="b-notes"><span><span class="ms">Nota (pilihan)</span><span class="en">Notes (optional)</span></span><textarea id="b-notes" name="notes" maxlength="500" placeholder="">{{ old('notes') }}</textarea></label>
       </div>
       <button type="submit" class="btn btn-go" style="justify-self:start;margin:1rem 0 .75rem"><span class="ms">Teruskan &amp; bayar deposit {{ (float) $depositPercent }}%</span><span class="en">Continue &amp; pay the {{ (float) $depositPercent }}% deposit</span></button>
@@ -519,7 +528,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
       <ol class="pd-steps">
         <li><span><span class="ms">Anda dibawa ke <b>SecurePay</b> untuk bayar deposit {{ (float) $depositPercent }}% melalui FPX (online banking).</span><span class="en">You go to <b>SecurePay</b> to pay the {{ (float) $depositPercent }}% deposit by FPX (online banking).</span></span></li>
         <li><span><span class="ms">Selepas bayar, anda kembali ke cucikarpet.co secara automatik.</span><span class="en">After paying, you come back to cucikarpet.co automatically.</span></span></li>
-        <li><span><span class="ms">Kami sahkan tempahan dan hantar emel ke <b id="pd-email"></b>.</span><span class="en">We confirm the booking and email <b id="pd-email-en"></b>.</span></span></li>
+        <li><span><span class="ms">Kami sahkan tempahan dan hantar emel ke <b data-pd-email></b>.</span><span class="en">We confirm the booking and email <b data-pd-email></b>.</span></span></li>
       </ol>
       <p class="pd-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><span class="ms">Bayaran diproses dengan selamat oleh SecurePay. Kami tidak menyimpan maklumat bank anda. Batal sekurang-kurangnya {{ config('cucikarpet.refund_cutoff_hours') }} jam sebelum pickup untuk dapatkan semula deposit.</span><span class="en">Payment is handled securely by SecurePay. We never see your bank details. Cancel at least {{ config('cucikarpet.refund_cutoff_hours') }} hours before pickup to get the deposit back.</span></span></p>
       <div class="pd-actions">
@@ -545,7 +554,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
 
   <section class="blk" style="padding-top:0"><div class="wrap">
     <div class="info">
-      <div><div class="eyebrow"><span class="ms">Kawasan servis</span><span class="en">Service area</span></div><div class="v"><span class="ms">Lembah Klang: Kuala Lumpur &amp; Selangor</span><span class="en">Klang Valley: Kuala Lumpur &amp; Selangor</span></div><p class="small" style="color:var(--muted);font-size:.9rem"><span class="ms">Luar kawasan? Tanya kami dahulu.</span><span class="en">Outside the area? Ask us first.</span></p></div>
+      <div><div class="eyebrow"><span class="ms">Kawasan servis</span><span class="en">Service area</span></div><div class="v"><span class="ms">Lembah Klang: Kuala Lumpur &amp; Selangor</span><span class="en">Klang Valley: Kuala Lumpur &amp; Selangor</span></div><p class="small" style="color:var(--muted);font-size:.9rem"><span class="ms">Termasuk Petaling Jaya, Shah Alam, Subang Jaya, Puchong, Klang, Kajang, Cheras, Ampang dan Gombak.</span><span class="en">Including Petaling Jaya, Shah Alam, Subang Jaya, Puchong, Klang, Kajang, Cheras, Ampang and Gombak.</span></p><p class="small" style="color:var(--muted);font-size:.9rem"><span class="ms">Luar kawasan? Tanya kami dahulu.</span><span class="en">Outside the area? Ask us first.</span></p></div>
       <div><div class="eyebrow"><span class="ms">Tempoh siap</span><span class="en">Turnaround</span></div><div class="v"><span class="ms">5–7 hari bekerja</span><span class="en">5–7 working days</span></div><p style="color:var(--muted);font-size:.9rem"><span class="ms">Bergantung pada cuaca dan jenis karpet.</span><span class="en">Depends on weather and carpet type.</span></p></div>
       <div><div class="eyebrow">Pickup &amp; <span class="ms">hantar</span><span class="en">delivery</span></div><div class="v"><span class="ms">Percuma dari RM150</span><span class="en">Free from RM150</span></div><p style="color:var(--muted);font-size:.9rem"><span class="ms">Bawah RM150, caj RM15 untuk ambil &amp; hantar.</span><span class="en">Below RM150, RM15 covers pickup and delivery.</span></p></div>
     </div>
@@ -579,39 +588,26 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
 </main>
 
 
-<script>window.CK_CFG = {!! json_encode(["rates" => $rates, "freeFrom" => $freeFrom, "pickupFee" => $pickupFee, "depositPercent" => (float) $depositPercent], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};</script>
+<script>window.CK_CFG = {!! json_encode(["types" => $types, "freeFrom" => $freeFrom, "pickupFee" => $pickupFee, "depositPercent" => (float) $depositPercent], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};</script>
 <script>
 (function(){
   var CFG = window.CK_CFG || {}; var FREE_FROM = CFG.freeFrom || 150, PICKUP_FEE = CFG.pickupFee || 15;
   function feeFor(sub){ return sub>0 && sub<FREE_FROM ? PICKUP_FEE : 0; }
-  var TYPES = [
-    {id:"wool",   rate:5.00, ms:"Handmade / Wool / Silk", en:"Handmade / Wool / Silk", dms:"Karpet tenunan tangan, bulu dan sutera. Dicuci dengan lebih teliti.", den:"Hand-woven, wool and silk rugs. Cleaned with extra care."},
-    {id:"shaggy", rate:3.50, ms:"Shaggy", en:"Shaggy", dms:"Bulu panjang dan tebal yang perlukan masa kering lebih lama.", den:"Long, thick pile that needs more drying time."},
-    {id:"std",    rate:3.20, ms:"Standard / Turki", en:"Standard / Turkish", dms:"Karpet mesin biasa dan karpet Turki untuk ruang tamu.", den:"Everyday machine-made and Turkish rugs for the living room.", hl:true},
-    {id:"velvet", rate:2.00, ms:"Velvet / Tatami", en:"Velvet / Tatami", dms:"Karpet nipis, velvet dan tikar tatami.", den:"Thin rugs, velvet and tatami mats."}
-  ];
-  TYPES.forEach(function(t){ t.code = t.id === "std" ? "standard" : t.id; if (CFG.rates && CFG.rates[t.code]) t.rate = CFG.rates[t.code]; });
+  var TYPES = CFG.types;
   var byId = {}; TYPES.forEach(function(t){ byId[t.id]=t; });
   var rows = [{type:"std", w:5, l:7, q:1}];
-  var lang = "ms";
-  try { var s = localStorage.getItem("ck-lang"); if (s==="en"||s==="ms") lang = s; } catch(e){}
+  var lang = document.documentElement.lang; // set by the server: / is Malay, /en is English
+  try {
+    localStorage.setItem("ck-lang", lang); // the tracking page opens in the same language
+    // Rugs carried over from the other language (see the BM / EN links).
+    var kept = JSON.parse(sessionStorage.getItem("ck-rows") || "null"); sessionStorage.removeItem("ck-rows");
+    kept = (kept || []).filter(function(r){ return r && byId[r.type]; }); if (kept.length) rows = kept;
+  } catch(e){}
 
   function rm(n){ return "RM" + n.toFixed(2); }
   function num(v){ var n = parseFloat(v); return isFinite(n) && n>0 ? n : 0; }
   function fmt(n){ return (Math.round(n*100)/100).toString(); }
   function t(ms,en){ return lang==="en"?en:ms; }
-
-  // price tags
-  var tagsEl = document.getElementById("tags");
-  tagsEl.innerHTML = TYPES.map(function(tp){
-    return '<div class="tag'+(tp.hl?' hl':'')+'">'+
-      (tp.hl?'<span class="badge"><span class="ms">Paling biasa</span><span class="en">Most common</span></span>':'')+
-      '<div class="kind"><span class="ms">'+tp.ms+'</span><span class="en">'+tp.en+'</span></div>'+
-      '<div class="desc"><span class="ms">'+tp.dms+'</span><span class="en">'+tp.den+'</span></div>'+
-      '<div class="rate tnum">RM'+tp.rate.toFixed(2)+' <small>/ sqft</small></div>'+
-      '<div class="eg tnum"><span class="ms">5 × 7 kaki = </span><span class="en">5 × 7 ft = </span><b>'+rm(tp.rate*35)+'</b></div>'+
-    '</div>';
-  }).join("");
 
   // calculator rows
   var rowsEl = document.getElementById("rows");
@@ -678,6 +674,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
   if (bookform) {
     // Submit → check the form → show the summary dialog → "Bayar" really submits (to SecurePay).
     var dlg = document.getElementById("paydlg"), payBtn = document.getElementById("pd-pay");
+    function picked(id){ var o=document.getElementById(id).selectedOptions[0]; return o ? o.getAttribute("data-label") || o.textContent : ""; }
     function val(id){ var el=document.getElementById(id); return el ? el.value.trim() : ""; }
     function fillDialog(items){
       var n=items.reduce(function(s,i){return s+i.q;},0);
@@ -685,15 +682,14 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
       var d=new Date(val("b-date")+"T00:00:00");
       var day=isNaN(d) ? val("b-date") : d.toLocaleDateString(lang==="en"?"en-MY":"ms-MY",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
       document.getElementById("pd-name").textContent=val("b-name");
-      document.getElementById("pd-pickup").textContent=day+", "+val("b-slot");
-      document.getElementById("pd-address").textContent=val("b-address")+(val("b-area")?", "+val("b-area"):"");
+      document.getElementById("pd-pickup").textContent=day+", "+picked("b-slot");
+      document.getElementById("pd-address").textContent=val("b-address")+(val("b-area")?", "+picked("b-area"):"");
       document.getElementById("pd-items").textContent=n+t(" karpet · anggaran "," rug"+(n>1?"s":"")+" · estimate ")+rm(est);
       // Preview only: the server works the deposit out again from the carpets it prices.
       var dep=Math.round(est*(CFG.depositPercent||0))/100;
       document.getElementById("pd-deposit").textContent=rm(dep);
       document.getElementById("pd-balance").textContent="± "+rm(Math.max(0,est-dep));
-      document.getElementById("pd-email").textContent=val("b-email");
-      document.getElementById("pd-email-en").textContent=val("b-email");
+      document.querySelectorAll("[data-pd-email]").forEach(function(b){ b.textContent=val("b-email"); });
     }
     function closeDlg(){ if (dlg.open) dlg.close(); }
     bookform.addEventListener("submit", function(e){
@@ -733,7 +729,8 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
         var full = d.full || [], firstFree = null;
         Array.prototype.forEach.call(slotEl.options, function(o){
           o.disabled = full.indexOf(o.value) > -1;
-          o.textContent = o.value + (o.disabled ? t(" (penuh)"," (full)") : "");
+          if (!o.hasAttribute("data-label")) o.setAttribute("data-label", o.textContent);
+          o.textContent = o.getAttribute("data-label") + (o.disabled ? t(" (penuh)"," (full)") : "");
           if (!o.disabled && firstFree === null) firstFree = o;
         });
         if (slotEl.selectedOptions[0] && slotEl.selectedOptions[0].disabled && firstFree) firstFree.selected = true;
@@ -743,15 +740,9 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
   if (dateEl) { dateEl.addEventListener("change", checkSlots); checkSlots(); }
 
   // language
-  function setLang(l){
-    lang=l; document.documentElement.lang = l==="en"?"en":"ms";
-    document.getElementById("lang-ms").setAttribute("aria-pressed", l!=="en");
-    document.getElementById("lang-en").setAttribute("aria-pressed", l==="en");
-    try{ localStorage.setItem("ck-lang",l); }catch(e){}
-    renderRows(); bookSummary();
-  }
-  document.getElementById("lang-ms").addEventListener("click",function(){ setLang("ms"); });
-  document.getElementById("lang-en").addEventListener("click",function(){ setLang("en"); });
+  document.querySelectorAll(".seg a").forEach(function(a){
+    a.addEventListener("click",function(){ try{ sessionStorage.setItem("ck-rows",JSON.stringify(rows)); }catch(e){} });
+  });
 
   // views: #plan shows the build plan; anything else shows the site
   var PLAN_IDS = ["plan","p-apps","p-flow","p-admin","p-team","p-data","p-stack","p-phase","p-todo"];
@@ -766,7 +757,7 @@ header.top.scrolled{box-shadow:0 8px 28px rgba(3,14,45,.28)}
     if(h==="plan"||h==="site") window.scrollTo(0,0);
   }
   window.addEventListener("hashchange",route);
-  setLang(lang); route();
+  renderRows(); bookSummary(); route();
 })();
 </script>
 

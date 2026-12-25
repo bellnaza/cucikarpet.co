@@ -13,23 +13,37 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 use Throwable;
 
 class BookingController extends Controller
 {
-    public function home(Request $request): View
+    /** The site, in Malay at / and in English at /en. */
+    public function home(Request $request, string $lang = 'ms'): Response
     {
         Referral::remember($request);
 
-        return view('site', [
-            'rates' => CarpetType::where('active', true)->pluck('rate_per_sqft', 'code')->map(fn ($r) => (float) $r),
+        $rates = CarpetType::where('active', true)->pluck('rate_per_sqft', 'code');
+
+        $html = view('site', [
+            'lang' => $lang,
+            // For the price list, the calculator and the structured data. Rates come from the admin.
+            'types' => array_map(
+                fn (array $t) => ['rate' => (float) ($rates[$t['code']] ?? $t['rate'])] + $t,
+                config('cucikarpet.site_types'),
+            ),
             'freeFrom' => (float) config('cucikarpet.free_pickup_from'),
             'pickupFee' => (float) config('cucikarpet.pickup_fee'),
             'depositPercent' => (float) config('cucikarpet.deposit_percent'),
-        ]);
+        ])->render();
+
+        // The view holds both languages side by side (<span class="ms">…</span><span class="en">…</span>).
+        // Send only this page's one, so Google sees one language per address. These spans must not hold other spans.
+        $other = $lang === 'en' ? 'ms' : 'en';
+
+        return response(preg_replace('#<span class="'.$other.'">.*?</span>#s', '', $html));
     }
 
     /** Slots already full on a date, for the booking form: {"full": ["Pagi (9–12)"]}. */

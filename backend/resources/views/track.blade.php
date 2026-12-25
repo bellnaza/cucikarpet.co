@@ -103,9 +103,9 @@ details[open] summary{margin-bottom:10px}
 <body>
 @include('partials.gtm', ['part' => 'body'])
 <header><div class="wrap">
-  <a href="{{ url('/') }}"><img class="logo" src="{{ asset('assets/cucikarpet-logo.png') }}" alt="cucikarpet.co"></a>
+  <a href="{{ url('/') }}" data-home><img class="logo" src="{{ asset('assets/cucikarpet-logo.png') }}" alt="cucikarpet.co"></a>
   <nav>
-    <a href="{{ url('/') }}#tempah"><span class="ms">Tempah</span><span class="en">Book</span></a>
+    <a href="{{ url('/') }}#tempah" data-home="#tempah"><span class="ms">Tempah</span><span class="en">Book</span></a>
     <div class="seg" role="group" aria-label="Bahasa / Language">
       <button type="button" id="lang-ms" aria-pressed="true">BM</button>
       <button type="button" id="lang-en" aria-pressed="false">EN</button>
@@ -284,6 +284,9 @@ details[open] summary{margin-bottom:10px}
     document.getElementById("lang-ms").setAttribute("aria-pressed", l !== "en");
     document.getElementById("lang-en").setAttribute("aria-pressed", l === "en");
     try { localStorage.setItem("ck-lang", l); } catch (e) {}
+    document.querySelectorAll("[data-home]").forEach(function(a){
+      a.href = (l === "en" ? @json(url('/en')) : @json(url('/'))) + a.getAttribute("data-home");
+    });
   }
   document.getElementById("lang-ms").addEventListener("click", function(){ setLang("ms"); });
   document.getElementById("lang-en").addEventListener("click", function(){ setLang("en"); });
