@@ -15,8 +15,10 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderPhoto;
 use App\Models\User;
+use App\Models\WhatsAppLog;
 use App\Support\OrderWhatsApp;
 use App\Support\Referral;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class OrderService
@@ -69,6 +71,9 @@ class OrderService
             // Website bookings are announced once the deposit is paid (DepositService).
             if ($notify && $status !== OrderStatus::Deposit) {
                 $this->notifyCustomer($order, 'diterima');
+            }
+            if ($notify && $status === OrderStatus::Deposit && ($at = OrderWhatsApp::reminderAt(now()))) {
+                $this->queueWhatsApp($order, 'peringatan', at: $at);
             }
 
             return $order->fresh(['customer', 'items']);
@@ -177,15 +182,32 @@ class OrderService
         $this->queueWhatsApp($order, $template);
     }
 
-    public function queueWhatsApp(Order $order, string $template, string $key = ''): void
+    public function queueWhatsApp(Order $order, string $template, string $key = '', ?Carbon $at = null): void
     {
         if (! app(WhatsAppHub::class)->enabled()) {
             return;
         }
 
-        SendOrderWhatsApp::dispatch($order->id, $template, $key)
-            ->delay(OrderWhatsApp::sendAt(now()))
-            ->afterCommit();
+        $at ??= OrderWhatsApp::sendAt(now());
+        $log = WhatsAppLog::create([
+            'order_id' => $order->id,
+            'to' => $order->customer?->whatsappNumber(),
+            'template' => $template,
+            'key' => $key,
+            'status' => 'queued',
+            'send_at' => $at,
+        ]);
+
+        SendOrderWhatsApp::dispatch($order->id, $template, $key, $log->id)->delay($at)->afterCommit();
+    }
+
+    /** Try a failed WhatsApp again. It keeps its ref, so the hub drops it if the first one did get through. */
+    public function resendWhatsApp(WhatsAppLog $log): void
+    {
+        $at = OrderWhatsApp::sendAt(now());
+        $log->update(['status' => 'queued', 'error' => null, 'send_at' => $at]);
+
+        SendOrderWhatsApp::dispatch($log->order_id, $log->template, $log->key, $log->id)->delay($at)->afterCommit();
     }
 
     /** Queue an order email (to the customer unless $to is given). Returns null when there is no address. */

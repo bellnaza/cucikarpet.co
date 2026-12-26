@@ -64,6 +64,9 @@ return [
     // Minutes an unpaid booking holds its slot before it is cancelled.
     'deposit_hold_minutes' => (int) env('CK_DEPOSIT_HOLD_MINUTES', 60),
 
+    // Minutes after an unpaid website booking before one WhatsApp reminder to pay the deposit. 0 = no reminder.
+    'deposit_reminder_minutes' => (int) env('CK_DEPOSIT_REMINDER_MINUTES', 10),
+
     // A cancellation at least this many hours before the pickup slot gets the deposit back.
     'refund_cutoff_hours' => (int) env('CK_REFUND_CUTOFF_HOURS', 24),
 

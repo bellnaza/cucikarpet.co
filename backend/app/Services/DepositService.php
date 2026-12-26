@@ -125,6 +125,7 @@ class DepositService
             }
         } else {
             $order->histories()->create(['status' => $order->status, 'note' => $note, 'user_id' => $by?->id]);
+            $this->orders->queueWhatsApp($order, 'deposit_berjaya');
         }
     }
 

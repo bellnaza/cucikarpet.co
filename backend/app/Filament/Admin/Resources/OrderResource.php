@@ -10,7 +10,9 @@ use App\Filament\Admin\Resources\OrderResource\Pages;
 use App\Models\CarpetType;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\WhatsAppLog;
 use App\Services\OrderPricing;
+use App\Support\OrderWhatsApp;
 use App\Support\Referral;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -292,6 +294,16 @@ class OrderResource extends Resource
                         Infolists\Components\TextEntry::make('status')->hiddenLabel()->badge()
                             ->color(fn ($state) => ['sent' => 'success', 'failed' => 'danger'][$state] ?? 'warning')
                             ->formatStateUsing(fn ($state) => ['sent' => 'Dihantar', 'failed' => 'Gagal', 'queued' => 'Dalam baris gilir'][$state] ?? $state),
+                    ]),
+                ]),
+                Infolists\Components\Section::make('WhatsApp')->collapsible()->schema([
+                    Infolists\Components\RepeatableEntry::make('whatsappLogs')->hiddenLabel()->placeholder('Tiada mesej automatik')->schema([
+                        Infolists\Components\TextEntry::make('template')->hiddenLabel()->weight('medium')
+                            ->formatStateUsing(fn ($state) => OrderWhatsApp::TEMPLATES[$state] ?? $state)
+                            ->helperText(fn (WhatsAppLog $record) => ($record->sent_at ?? $record->created_at)->translatedFormat('j M, g:i a').($record->error ? ' · '.$record->error : '')),
+                        Infolists\Components\TextEntry::make('status')->hiddenLabel()->badge()
+                            ->color(fn ($state) => WhatsAppLog::COLORS[$state] ?? 'gray')
+                            ->formatStateUsing(fn ($state) => WhatsAppLog::STATUSES[$state] ?? $state),
                     ]),
                 ]),
             ]),

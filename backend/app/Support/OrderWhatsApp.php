@@ -13,6 +13,20 @@ use Illuminate\Support\Carbon;
  */
 class OrderWhatsApp
 {
+    /** Names shown in the admin's log. */
+    public const TEMPLATES = [
+        'diterima' => 'Tempahan / deposit diterima',
+        'peringatan' => 'Peringatan deposit',
+        'deposit' => 'Permintaan deposit',
+        'deposit_berjaya' => 'Deposit berjaya',
+        'disahkan' => 'Tempahan disahkan',
+        'pickup' => 'Pickup dijadual',
+        'hantar' => 'Karpet dalam perjalanan',
+        'selesai' => 'Selesai / resit',
+        'batal' => 'Tempahan dibatalkan',
+        'dipulangkan' => 'Deposit dipulangkan',
+    ];
+
     /**
      * When an automatic WhatsApp may go out, given that the event happened at $now
      * (Asia/Kuala_Lumpur). null = send right away; a later time = the job waits until then.
@@ -31,6 +45,22 @@ class OrderWhatsApp
         return null;
     }
 
+    /**
+     * When to remind a website booking made at $now that its deposit is still unpaid: a few minutes later,
+     * so customers who pay right away never get it. null = no reminder: switched off, after the hold
+     * ends, or in quiet hours (by 8am the slot would already be released).
+     */
+    public static function reminderAt(Carbon $now): ?Carbon
+    {
+        $minutes = (int) config('cucikarpet.deposit_reminder_minutes');
+        if ($minutes <= 0 || $minutes >= (int) config('cucikarpet.deposit_hold_minutes')) {
+            return null;
+        }
+        $at = $now->copy()->addMinutes($minutes);
+
+        return self::sendAt($at) === null ? $at : null;
+    }
+
     public static function text(Order $order, string $template): ?string
     {
         $order->loadMissing('customer');
@@ -39,12 +69,27 @@ class OrderWhatsApp
             ? $order->pickup_date->locale('ms')->translatedFormat('l, j F Y').($order->pickup_slot ? ', '.$order->pickup_slot : '')
             : null;
         $track = $order->trackingUrl();
+        // "Deposit 40%" only when the amount really is that share of the total (the admin can ask for or record another).
+        $deposit = 'Deposit'.((float) $order->deposit_amount === OrderPricing::depositFor((float) $order->total)
+            ? ' '.(float) config('cucikarpet.deposit_percent').'%' : '');
+        $balance = "Baki anggaran: *{$rm($order->balanceDue())}*, dibayar semasa kami hantar karpet.";
 
         $body = match ($template) {
             'diterima' => ($order->depositCredit() > 0
-                    ? "Deposit *{$rm($order->depositCredit())}* untuk tempahan *{$order->number}* telah diterima. Kami sedang semak dan akan maklumkan bila disahkan."
+                    ? "✅ *Bayaran berjaya.* {$deposit} sebanyak *{$rm($order->depositCredit())}* untuk tempahan *{$order->number}* telah diterima. Kami sedang semak dan akan maklumkan bila disahkan."
                     : "Tempahan *{$order->number}* telah diterima. Kami akan maklumkan bila disahkan.")
                 .($pickup ? "\n\nPickup: {$pickup}" : '')
+                .($order->depositCredit() > 0 ? "\n{$balance}" : '')
+                ."\n\nSemak status: {$track}",
+            // Website booking whose deposit is still unpaid (see reminderAt).
+            'peringatan' => "Slot anda untuk tempahan *{$order->number}* sudah disimpan".($pickup ? " ({$pickup})" : '').', tetapi deposit belum dibayar.'
+                ."\n\n{$deposit}: *{$rm($order->deposit_amount)}*"
+                ."\nBayar sebelum *{$order->holdEndsAt()->format('g:i a')}* supaya slot tidak dilepaskan:\n{$track}"
+                ."\n\nDeposit ditolak daripada jumlah akhir. Kalau baru sahaja bayar, abaikan mesej ini.",
+            // Deposit asked for by the admin on an order that is already in progress.
+            'deposit_berjaya' => "✅ *Bayaran berjaya.* {$deposit} sebanyak *{$rm($order->depositCredit())}* untuk tempahan *{$order->number}* telah diterima."
+                .($pickup ? "\n\nPickup: {$pickup}" : '')
+                ."\n{$balance}"
                 ."\n\nSemak status: {$track}",
             'disahkan' => "Tempahan *{$order->number}* telah *disahkan*. Team kami akan datang ambil karpet pada:\n{$pickup}"
                 ."\n\nSemak status atau batal: {$track}"

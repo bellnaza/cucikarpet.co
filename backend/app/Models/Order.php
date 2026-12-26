@@ -91,6 +91,11 @@ class Order extends Model
         return $this->hasMany(EmailLog::class)->latest('id');
     }
 
+    public function whatsappLogs(): HasMany
+    {
+        return $this->hasMany(WhatsAppLog::class)->latest('id');
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class)->latest('id');
@@ -121,6 +126,18 @@ class Order extends Model
     {
         return $this->deposit_status === DepositStatus::Pending && (float) $this->deposit_amount > 0
             && $this->status !== OrderStatus::Batal;
+    }
+
+    /** When an unpaid website booking loses its slot (see DepositService::expireUnpaid). */
+    public function holdEndsAt(): Carbon
+    {
+        return $this->created_at->copy()->addMinutes((int) config('cucikarpet.deposit_hold_minutes'));
+    }
+
+    /** A website booking whose deposit is unpaid and whose slot is still held. */
+    public function holdIsOpen(): bool
+    {
+        return $this->status === OrderStatus::Deposit && $this->awaitsDeposit() && now()->lt($this->holdEndsAt());
     }
 
     /**
