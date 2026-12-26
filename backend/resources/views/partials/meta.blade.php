@@ -20,14 +20,16 @@
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">
 <link rel="canonical" href="{{ $canonical }}">
+@if ($translated ?? true)
 {{-- The same page in the other language. Each must name both, or Google ignores the pair. --}}
 <link rel="alternate" hreflang="ms" href="{{ $base }}/">
 <link rel="alternate" hreflang="en" href="{{ $base }}/en">
 <link rel="alternate" hreflang="x-default" href="{{ $base }}/">
+<meta property="og:locale:alternate" content="{{ $en ? 'ms_MY' : 'en_MY' }}">
+@endif
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cucikarpet.co">
 <meta property="og:locale" content="{{ $en ? 'en_MY' : 'ms_MY' }}">
-<meta property="og:locale:alternate" content="{{ $en ? 'ms_MY' : 'en_MY' }}">
 <meta property="og:url" content="{{ $canonical }}">
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $description }}">

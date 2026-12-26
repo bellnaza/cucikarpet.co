@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AreaController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\TrackingController;
@@ -9,11 +10,14 @@ use Illuminate\Support\Str;
 
 Route::get('/', [BookingController::class, 'home'])->name('home');
 Route::get('/en', [BookingController::class, 'home'])->defaults('lang', 'en')->name('home.en');
+// One page per service area, e.g. /cuci-karpet-shah-alam (config/areas.php).
+Route::get('/cuci-karpet-{area}', [AreaController::class, 'show'])->whereIn('area', array_keys(config('areas')))->name('area');
 
 // Pages Google should index. Tracking pages and the panels stay out (noindex).
 Route::get('/sitemap.xml', function () {
     $base = rtrim(config('app.url'), '/');
-    $urls = collect(['/', '/en'])->map(fn ($path) => '<url><loc>'.e($base.$path).'</loc></url>')->implode('');
+    $urls = collect(['/', '/en'])->merge(array_map(fn ($area) => '/cuci-karpet-'.$area, array_keys(config('areas'))))
+        ->map(fn ($path) => '<url><loc>'.e($base.$path).'</loc></url>')->implode('');
 
     return response(
         '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls."</urlset>\n",

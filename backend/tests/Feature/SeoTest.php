@@ -79,7 +79,15 @@ class SeoTest extends CkTestCase
         foreach (simplexml_load_string($xml)->url as $url) {
             $locs[] = (string) $url->loc;
         }
-        $this->assertSame(['https://cucikarpet.co/', 'https://cucikarpet.co/en'], $locs);
+        $this->assertSame([
+            'https://cucikarpet.co/', 'https://cucikarpet.co/en',
+            'https://cucikarpet.co/cuci-karpet-kuala-lumpur', 'https://cucikarpet.co/cuci-karpet-shah-alam',
+            'https://cucikarpet.co/cuci-karpet-petaling-jaya', 'https://cucikarpet.co/cuci-karpet-subang-jaya',
+            'https://cucikarpet.co/cuci-karpet-klang',
+        ], $locs);
+        foreach ($locs as $loc) {
+            $this->get($loc)->assertOk()->assertSee('<link rel="canonical" href="'.$loc.'">', false);
+        }
 
         $this->get('/semak')->assertSee('<meta name="robots" content="noindex">', false);
         $this->get('/admin/login')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
