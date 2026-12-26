@@ -618,7 +618,7 @@ const { id } = await res.json();   // simpan id ini, tanda status = "sent"</pre>
   function mailFor(o,kind){
     var c=o.customer||{}, lines=(o.items||[]).map(function(it){return "  "+it.tag+"  "+TYPES[it.type].n+"  "+fmt(it.w)+"×"+fmt(it.l)+" kaki = "+fmt(it.sqft)+" sqft  "+rm(it.amount);}).join("\n");
     var tot="Kos cucian: "+rm(o.subtotal)+"\nPickup & hantar: "+(o.fee?rm(o.fee):"Percuma")+"\nJumlah: "+rm(o.total);
-    var sign="\n\nTerima kasih,\ncucikarpet.co\nWhatsApp +60 11-7449 3244";
+    var sign="\n\nTerima kasih,\ncucikarpet.co\nWhatsApp +60 11-4456 8593";
     var hi="Salam "+(c.name||"")+",\n\n";
     if(kind==="diterima")return {subject:"Tempahan diterima · "+o.no,text:hi+"Tempahan cuci karpet anda telah kami terima.\n\nNo. order: "+o.no+"\n"+lines+"\n\n"+tot+"\n\nPickup: "+niceDate(o.pickupDate)+(o.slot?", "+o.slot:"")+"\nHarga akhir disahkan selepas karpet diukur semasa pickup. Bayaran penuh semasa delivery (tunai, DuitNow QR atau pindahan bank)."+sign};
     if(kind==="pickup")return {subject:"Pickup dijadual · "+o.no,text:hi+"Team kami akan datang mengambil karpet anda.\n\nNo. order: "+o.no+"\nTarikh: "+niceDate(o.pickupDate)+(o.slot?", "+o.slot:"")+"\nAlamat: "+(c.address||"")+"\nBilangan karpet: "+(o.items||[]).length+"\n\nSetiap karpet akan dipasang tag "+o.no+"-01, -02 dan seterusnya."+sign};

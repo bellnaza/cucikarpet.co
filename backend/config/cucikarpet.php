@@ -10,8 +10,8 @@ return [
     // Order numbers look like CK-2611-0001 (prefix-YYMM-sequence).
     'order_prefix' => env('CK_ORDER_PREFIX', 'CK'),
 
-    'whatsapp' => env('CK_WHATSAPP', '601174493244'),
-    'whatsapp_display' => env('CK_WHATSAPP_DISPLAY', '+60 11-7449 3244'),
+    'whatsapp' => env('CK_WHATSAPP', '601144568593'),
+    'whatsapp_display' => env('CK_WHATSAPP_DISPLAY', '+60 11-4456 8593'),
 
     // The content calendar loaded by Admin › Instagram › "Import jadual" (and `php artisan social:import`).
     // Default: the cPanel git clone next to the app (~/repositories/cucikarpet.co, see deploy/cpanel-deploy.sh).

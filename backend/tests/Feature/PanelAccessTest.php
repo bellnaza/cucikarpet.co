@@ -87,10 +87,10 @@ class PanelAccessTest extends CkTestCase
 
     public function test_whatsapp_link_forwards_to_wa_me(): void
     {
-        config(['cucikarpet.whatsapp' => '601174493244']);
+        config(['cucikarpet.whatsapp' => '601144568593']);
 
-        $this->get('/whatsapp')->assertRedirect('https://wa.me/601174493244');
+        $this->get('/whatsapp')->assertRedirect('https://wa.me/601144568593');
         $this->get('/whatsapp?text='.rawurlencode('Salam, order CK-1'))
-            ->assertRedirect('https://wa.me/601174493244?text=Salam%2C%20order%20CK-1');
+            ->assertRedirect('https://wa.me/601144568593?text=Salam%2C%20order%20CK-1');
     }
 }

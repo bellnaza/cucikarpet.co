@@ -104,7 +104,7 @@ const banjir = [
   `${EXTRA}<div class="kick">Tak pasti?</div>
    <h2>WhatsApp gambar karpet anda. <em>Kami beritahu jujur.</em></h2>
    <p class="body" style="margin-top:50px">Kalau tak berbaloi dicuci, kami akan cakap. Kawasan KL &amp; Selangor.</p>
-   <div style="margin-top:50px"><span class="pill">WhatsApp 011-7449 3244</span></div>`,
+   <div style="margin-top:50px"><span class="pill">WhatsApp 011-4456 8593</span></div>`,
 ];
 
 // ── Carousel C: Keringkan karpet di musim hujan ────────────────────────────────
